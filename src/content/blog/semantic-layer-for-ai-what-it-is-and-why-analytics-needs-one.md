@@ -72,7 +72,7 @@ If you use Power BI, [model first, then calculation groups](/blog/power-bi-desig
 
 * **It doesn't fix bad data.** If the source has [duplicates](/blog/find-and-fix-duplicate-rows-in-sql/), every definition inherits them.
 * **It needs an owner.** Definitions drift when nobody is responsible for them.
-* **It can't answer everything.** Questions outside the defined metrics still fall back to raw SQL, where the old risks return.
+* **It can't answer everything.** Questions outside the defined metrics still fall back to raw SQL, where the old risks return. I look at how the tools cope in [text-to-SQL tools compared](/blog/text-to-sql-tools-compared/).
 * **Governance takes real effort.** Agreeing on a definition is a people problem more than a technical one.
 
 My opinion: the definitions matter far more than the tool. A shared document that everyone respects beats a fancy platform that nobody maintains. If you are a team of one with three metrics, a note at the top of your SQL file is enough.

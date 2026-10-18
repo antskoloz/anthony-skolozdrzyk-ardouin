@@ -88,6 +88,8 @@ Two practical notes. First, in some databases dividing two integer columns retur
 4. **Compare to a naive baseline.** A simple benchmark, such as last quarter's actual, tells you whether human judgment is adding anything. This is my suggestion; the RELEX guide does not cover it.
 5. **Be careful about tying accuracy to pay.** Avoma recommends publishing accuracy and tying it to manager compensation. Visibility is a good idea; whether to link it to pay is a judgment call, because a heavy penalty for missing a high call can push people toward lower calls, which is exactly the sandbagging you want to remove.
 
+If most of your revenue comes from repeat customers rather than a deal pipeline, a cohort model makes a stronger baseline. See [cohort-based revenue forecasting for e-commerce](/blog/cohort-based-revenue-forecasting-for-ecommerce/).
+
 ## Frequently asked questions
 
 **What is a good forecast accuracy?**

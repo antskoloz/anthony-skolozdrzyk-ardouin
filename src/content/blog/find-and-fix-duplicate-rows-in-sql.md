@@ -129,7 +129,7 @@ Deleting is a cleanup, not a fix. Add a constraint so the database refuses dupli
 ALTER TABLE customers ADD CONSTRAINT customers_email_unique UNIQUE (email);
 ```
 
-If you can't change the source, add a scheduled duplicate check that alerts you when the count is above zero. I cover a wider set of checks in [the RevOps data quality audit](/blog/revops-data-quality-audit-10-point-checklist/).
+If you can't change the source, add a scheduled duplicate check that alerts you when the count is above zero. I cover a wider set of checks in [the RevOps data quality audit](/blog/revops-data-quality-audit-10-point-checklist/), and keep the core patterns handy with the [SQL cheat sheet for data analysts](/blog/sql-cheat-sheet-for-data-analysts-15-queries-you-will-reuse/).
 
 My opinion: prefer the non-destructive SELECT version wherever you can. Deleting data is a one-way door, and the person who asks "where did that customer go?" is usually a week away.
 

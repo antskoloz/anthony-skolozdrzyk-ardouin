@@ -90,6 +90,6 @@ AI is good at the boring parts: boilerplate, translating between dialects, writi
 
 My take: treat the model like a fast junior analyst who never gets tired and never says "I'm not sure". Give it good briefs, and check its work every time. If a query is a one-off on data you know well, you may be faster writing it yourself.
 
-For a wider view of the tasks that suit AI, see [which analyst tasks to hand to AI](/blog/which-analyst-tasks-to-hand-to-ai-and-which-to-keep/).
+For a wider view of the tasks that suit AI, see [which analyst tasks to hand to AI](/blog/which-analyst-tasks-to-hand-to-ai-and-which-to-keep/). If you are choosing a tool rather than writing prompts, see [text-to-SQL tools compared](/blog/text-to-sql-tools-compared/).
 
 *Sources: [PuppyGraph: Text-to-SQL LLM, A Practical Guide](https://www.puppygraph.com/blog/text-to-sql-llm), [Arize: How to Prompt LLMs for Text-to-SQL](https://arize.com/blog/how-to-prompt-llms-for-text-to-sql/), [The Neural Base: few-shot example queries](https://theneuralbase.com/sql-generation/learn/beginner/example-queries-few-shot/), [DIN-SQL (arXiv)](https://arxiv.org/pdf/2304.11015). The prompt template and table names are illustrative.*

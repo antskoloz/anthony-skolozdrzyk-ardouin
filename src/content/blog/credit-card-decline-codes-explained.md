@@ -34,19 +34,21 @@ Providers also map network codes into their own labels.
 
 | Code | Meaning                                             | Usual next step                                                                                           |
 | ---- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| 05   | Do not honor                                        | The issuer refused without a specific reason. Ask the customer to try another card or contact their bank. |
-| 51   | Not sufficient funds                                | Offer another payment method.                                                                             |
-| 14   | Invalid account number                              | Ask the customer to re-enter the card number.                                                             |
-| 54   | Expired card or expiration date missing             | Ask for a new card or corrected expiry.                                                                   |
-| 57   | Transaction not permitted to cardholder             | The customer needs to contact their issuer.                                                               |
-| 59   | Suspected fraud                                     | Do not reveal the reason. Show a generic message.                                                         |
-| 61   | Exceeds approval amount limit                       | The amount is above the card's limit. Customer contacts the issuer or uses another card.                  |
-| 62   | Restricted card (invalid in this region or country) | Offer another payment method.                                                                             |
-| 65   | Exceeds withdrawal frequency limit                  | Try again later or use another card.                                                                      |
-| 91   | Issuer or switch inoperative                        | Technical. Retrying later may work.                                                                       |
-| 96   | System malfunction                                  | Technical. Retrying later may work.                                                                       |
+| 05   | [Do not honor](https://anthonysko.com/projects/decline-code-lookup/codes/do-not-honor/)                                        | The issuer refused without a specific reason. Ask the customer to try another card or contact their bank. |
+| 51   | [Not sufficient funds](https://anthonysko.com/projects/decline-code-lookup/codes/insufficient-funds/)                                | Offer another payment method.                                                                             |
+| 14   | [Invalid account number](https://anthonysko.com/projects/decline-code-lookup/codes/invalid-card-number/)                              | Ask the customer to re-enter the card number.                                                             |
+| 54   | [Expired card or expiration date missing](https://anthonysko.com/projects/decline-code-lookup/codes/expired-card/)             | Ask for a new card or corrected expiry.                                                                   |
+| 57   | [Transaction not permitted to cardholder](https://anthonysko.com/projects/decline-code-lookup/codes/transaction-not-permitted-cardholder/)             | The customer needs to contact their issuer.                                                               |
+| 59   | [Suspected fraud](https://anthonysko.com/projects/decline-code-lookup/codes/suspected-fraud-general/)                                     | Do not reveal the reason. Show a generic message.                                                         |
+| 61   | [Exceeds approval amount limit](https://anthonysko.com/projects/decline-code-lookup/codes/exceeds-withdrawal-limit/)                       | The amount is above the card's limit. Customer contacts the issuer or uses another card.                  |
+| 62   | [Restricted card (invalid in this region or country)](https://anthonysko.com/projects/decline-code-lookup/codes/restricted-card/) | Offer another payment method.                                                                             |
+| 65   | [Exceeds withdrawal frequency limit](https://anthonysko.com/projects/decline-code-lookup/codes/exceeds-activity-count/)                  | Try again later or use another card.                                                                      |
+| 91   | [Issuer or switch inoperative](https://anthonysko.com/projects/decline-code-lookup/codes/issuer-unavailable/)                        | Technical. Retrying later may work.                                                                       |
+| 96   | [System malfunction](https://anthonysko.com/projects/decline-code-lookup/codes/system-malfunction/)                                  | Technical. Retrying later may work.                                                                       |
 | 1A   | Additional customer authentication required         | Trigger 3D Secure or strong customer authentication.                                                      |
-| N7   | Decline for CVV2 failure                            | Ask the customer to re-enter the CVC.                                                                     |
+| N7   | [Decline for CVV2 failure](https://anthonysko.com/projects/decline-code-lookup/codes/cvv-invalid/)                            | Ask the customer to re-enter the CVC.                                                                     |
+
+Less common codes have their own pages too, for example [12 Invalid transaction](https://anthonysko.com/projects/decline-code-lookup/codes/invalid-transaction/), [40 Function not supported](https://anthonysko.com/projects/decline-code-lookup/codes/function-not-supported/), [57 Merchant category blocked by issuer](https://anthonysko.com/projects/decline-code-lookup/codes/merchant-category-blocked/) and [58 Transaction not permitted to terminal](https://anthonysko.com/projects/decline-code-lookup/codes/transaction-not-permitted-terminal/). The full list is in the [Decline Code Lookup](https://anthonysko.com/projects/decline-code-lookup/).
 
 ## What do Mastercard codes mean?
 
@@ -111,7 +113,7 @@ Issuers often categorize declines as generic. Many transactions are categorized 
 
 ## Want a faster lookup?
 
-I built a free tool, the [Decline Code Lookup](https://anthonysko.com/projects/decline-code-lookup/), which translates Visa, Mastercard and Amex decline codes into plain English with practical guidance for merchants. To see how decline reasons translate into lost revenue, read [Why False Declines Cost E-commerce More Than You Think](https://anthonysko.com/blog/why-false-declines-cost-ecommerce-more-than-you-think/).
+I built a free tool, the [Decline Code Lookup](https://anthonysko.com/projects/decline-code-lookup/), which translates Visa, Mastercard and Amex decline codes into plain English with practical guidance for merchants. To see how decline reasons translate into lost revenue, read [Why False Declines Cost E-commerce More Than You Think](https://anthonysko.com/blog/why-false-declines-cost-ecommerce-more-than-you-think/). For one lever that lifts approvals, see [Network Tokens and Authorization Rates](https://anthonysko.com/blog/network-tokens-authorization-rates-what-the-data-says/).
 
 ## Frequently asked questions
 

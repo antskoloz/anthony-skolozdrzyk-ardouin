@@ -71,6 +71,6 @@ Ask three questions:
 
 I don't know, and neither does anyone else. What I see is that the mix of work is shifting: less time typing queries, more time framing, checking and explaining. Analysts who can direct AI and vouch for its output are more valuable, not less. That is an opinion, not a forecast.
 
-If you want to try a workflow, start with [Claude Code for data analysis](/blog/claude-code-for-data-analysis-a-beginner-setup/), and get the foundations right first with [a semantic layer](/blog/semantic-layer-for-ai-what-it-is-and-why-analytics-needs-one/).
+If you want to try a workflow, start with [Claude Code for data analysis](/blog/claude-code-for-data-analysis-a-beginner-setup/), and get the foundations right first with [a semantic layer](/blog/semantic-layer-for-ai-what-it-is-and-why-analytics-needs-one/). For the company-wide version of this argument, see [AI transformation starts with your data](/blog/ai-transformation-starts-with-your-data/).
 
 *Sources: [Databricks: AI for Data Analytics](https://www.databricks.com/blog/how-ai-transforming-data-analytics), [Databricks: The Future of Data Analytics, Why AI Is Rewriting the Analyst's Job Description](https://www.databricks.com/blog/future-data-analytics-why-ai-rewriting-analysts-job-description). The three-way split and the decision questions are my own judgement.*
