@@ -1,6 +1,7 @@
 ---
 slug: pickup-card-no-reason
 title: Pick Up Card (No Reason Given)
+seoTitle: "Pick Up Card (No Reason Given): Decline Meaning"
 category: fraud
 summary: >-
   This decline instructs the merchant to retain the physical card if

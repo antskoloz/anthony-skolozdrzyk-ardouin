@@ -1,6 +1,7 @@
 ---
 slug: transaction-not-permitted-terminal
 title: Transaction Not Permitted to Terminal/Merchant
+seoTitle: "Transaction Not Permitted to Terminal: Meaning & Fix"
 category: risk-compliance
 summary: >-
   This decline means the merchant's terminal or merchant category is not

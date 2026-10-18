@@ -1,5 +1,5 @@
 ---
-title: "UTM Parameters Explained: A Naming Convention That Won't Break Your Reports"
+title: "UTM Parameters Explained: A Naming Convention That Works"
 description: What each UTM parameter does, the case-consistency trap that
   splits your reports, and a simple naming convention that keeps tracking
   usable.

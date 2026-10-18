@@ -1,6 +1,7 @@
 ---
 slug: 3ds-authentication-failed
 title: 3-D Secure / Strong Customer Authentication Failed
+seoTitle: "3DS Authentication Failed: Decline Meaning & Fix"
 category: risk-compliance
 summary: >-
   This decline happens when 3-D Secure or Strong Customer Authentication

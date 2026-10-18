@@ -16,7 +16,9 @@ interface Props {
 const { title, description, canonicalPath, ogImage, article } = Astro.props;
 const canonicalURL = `${SITE_URL}${canonicalPath}`;
 const imageURL = ogImage ? `${SITE_URL}${ogImage}` : `${SITE_URL}/assets/img/og/default.png`;
-const pageTitle = canonicalPath === '/blog/' ? `Blog | ${SITE_TITLE}` : `${title} | ${SITE_TITLE}`;
+// Google cuts titles at ~60 chars; add the name only when it still fits (og:site_name carries it otherwise).
+const baseTitle = canonicalPath === '/blog/' ? 'Blog' : title;
+const pageTitle = `${baseTitle} | ${SITE_TITLE}`.length <= 60 ? `${baseTitle} | ${SITE_TITLE}` : baseTitle;
 
 const articleJsonLd = article
   ? {
@@ -49,6 +51,7 @@ const articleJsonLd = article
 
 <link rel="canonical" href={canonicalURL}>
 
+<meta property="og:site_name" content={SITE_TITLE}>
 <meta property="og:type" content={article ? 'article' : 'website'}>
 <meta property="og:title" content={pageTitle}>
 <meta property="og:description" content={description}>

@@ -1,6 +1,7 @@
 ---
 slug: merchant-category-blocked
 title: Merchant Category Restricted by Issuer
+seoTitle: "Merchant Category Blocked by Issuer: Decline Meaning"
 category: risk-compliance
 summary: >-
   This decline occurs when a cardholder's issuer or card program blocks

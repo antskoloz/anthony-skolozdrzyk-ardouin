@@ -1,6 +1,7 @@
 ---
 slug: function-not-supported
 title: Requested Function Not Supported
+seoTitle: "Function Not Supported Decline Code: Meaning & Fix"
 category: technical-processing
 summary: >-
   A "Requested Function Not Supported" decline means the specific
