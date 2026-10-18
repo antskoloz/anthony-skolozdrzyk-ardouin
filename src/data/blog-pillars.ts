@@ -37,6 +37,7 @@ export const blogPillars: BlogPillar[] = [
       'sql-interview-questions-analysts-are-actually-asked',
       'prompting-an-llm-for-sql-you-can-trust',
       'text-to-sql-tools-compared',
+      'how-to-pivot-data-in-sql-pivot-vs-case-when',
     ],
   },
   {
@@ -103,6 +104,7 @@ export const blogPillars: BlogPillar[] = [
       'chi-square-test-explained',
       'utm-parameters-explained-a-naming-convention-that-works',
       'why-platform-reported-conversions-overstate-impact',
+      'roas-vs-roi-vs-mer-which-marketing-metric-to-trust',
     ],
     tools: [
       { label: 'A/B Test Calculator', href: '/projects/ab-test-calculator/' },
