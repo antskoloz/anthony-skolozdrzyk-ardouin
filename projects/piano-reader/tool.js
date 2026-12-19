@@ -359,6 +359,22 @@ function upd(){$('streak').textContent=sess.streak;$('acc').textContent=sess.n?M
 // ---------- touch ----------
 $('kb').addEventListener('pointerdown',e=>{const k=e.target.closest('[data-m]');if(!k)return;e.preventDefault();play(+k.dataset.m)});
 
+// ---------- keep the screen on while playing ----------
+// Tablets and phones only count touches as activity, so MIDI or microphone playing would let the screen time out.
+// Every note (and connecting an input) keeps the screen on for 5 more minutes; after that the device may sleep as usual.
+const AWAKE_MS=5*60000;
+let wl=null,wlBusy=false,wlTimer=0,awake=false;
+function keepAwake(){awake=true;clearTimeout(wlTimer);wlTimer=setTimeout(()=>{awake=false;if(wl)wl.release().catch(()=>{})},AWAKE_MS);lockScreen()}
+async function lockScreen(){
+ if(wl||wlBusy||!navigator.wakeLock||document.visibilityState!=='visible')return;
+ wlBusy=true;
+ try{const l=await navigator.wakeLock.request('screen');if(awake){wl=l;l.addEventListener('release',()=>{if(wl===l)wl=null})}else l.release().catch(()=>{})}
+ catch(e){} // refused, e.g. battery saver: the next note tries again
+ wlBusy=false;
+}
+// the browser drops the lock whenever the page is hidden
+document.addEventListener('visibilitychange',()=>{if(awake)lockScreen()});
+
 // ---------- MIDI ----------
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 $('midiBtn').onclick=async()=>{
@@ -366,11 +382,11 @@ $('midiBtn').onclick=async()=>{
  try{let acc=navigator.requestMIDIAccess();if(acc&&acc.then)acc=await acc;
   // works with today's Web MIDI and the older draft used by iOS MIDI browser apps
   const ins=()=>{const l=[];if(typeof acc.inputs==='function')l.push(...acc.inputs());else if(acc.inputs&&acc.inputs.forEach)acc.inputs.forEach(i=>l.push(i));return l};
-  const bind=()=>{const l=ins();l.forEach(i=>{i.onmidimessage=onMidi});srcTxt(l.length?`MIDI: ${l.map(i=>i.name).join(', ')}`:'MIDI ready: plug in your piano, then tap MIDI again',l.length>0)};
+  const bind=()=>{const l=ins();l.forEach(i=>{i.onmidimessage=onMidi});if(l.length)keepAwake();srcTxt(l.length?`MIDI: ${l.map(i=>i.name).join(', ')}`:'MIDI ready: plug in your piano, then tap MIDI again',l.length>0)};
   acc.onstatechange=bind;bind();stopMic();input='midi'}
  catch(e){srcTxt('MIDI access was refused',false)}
 };
-function onMidi(e){const D=e.data,st=D[0],m=D[1],v=D[2],c=st&0xf0;if(c===0x90&&v>0){held.add(m);input='midi';keyEl(m)?.classList.add('held');play(m)}else if(c===0x80||(c===0x90&&v===0)){held.delete(m);keyEl(m)?.classList.remove('held')}}
+function onMidi(e){const D=e.data,st=D[0],m=D[1],v=D[2],c=st&0xf0;if(c===0x90&&v>0){keepAwake();held.add(m);input='midi';keyEl(m)?.classList.add('held');play(m)}else if(c===0x80||(c===0x90&&v===0)){held.delete(m);keyEl(m)?.classList.remove('held')}}
 function srcTxt(t,on){$('srcTxt').textContent=t;$('srcDot').classList.toggle('on',!!on)}
 
 // ---------- microphone ----------
@@ -379,7 +395,7 @@ $('micBtn').onclick=async()=>{
  if(micOn){stopMic();srcTxt('Microphone off',false);return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
   ac=new (window.AudioContext||window.webkitAudioContext)();await ac.resume();an=ac.createAnalyser();an.fftSize=4096;ac.createMediaStreamSource(st).connect(an);buf=new Float32Array(an.fftSize);micOn=true;input='mic';an._st=st;
-  srcTxt('Listening… one note at a time',true);loop()}
+  srcTxt('Listening… one note at a time',true);keepAwake();loop()}
  catch(e){srcTxt('Microphone blocked: allow it in your browser settings',false)}
 };
 function stopMic(){if(!micOn)return;micOn=false;cancelAnimationFrame(raf);an._st.getTracks().forEach(t=>t.stop());ac.close();if(input==='mic')input='touch'}
@@ -392,6 +408,7 @@ function loop(){
  const m=Math.round(69+12*Math.log2(f/440));
  if(attack)armed=true;
  if(m===cand)candN++;else{cand=m;candN=1}
+ if(candN===3)keepAwake();
  if(candN===3&&(armed||m!==lastM)){armed=false;lastM=m;play(m)}
 }
 function pitch(b,sr){
