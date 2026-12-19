@@ -425,13 +425,17 @@ const AWAY_MS=60000;
 let dropMidi=null,midiTxt='',midiOn=false,midiTry=0,midiFreed=-1000,midiFound=false,hiddenAt=0,awayT=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function freeMidi(){midiTry++;if(dropMidi){dropMidi();dropMidi=null;midiFreed=performance.now()}}
+const refused=e=>e.name==='NotAllowedError'||e.name==='SecurityError';
+let noFrame=false; // the frame failed here once: connect from the page itself, as iOS MIDI browser apps need too
 async function openMidi(){
- const fr=document.createElement('iframe');fr.hidden=true;fr.title='MIDI';
- await new Promise(r=>{fr.onload=r;document.body.append(fr)});
- const nav=fr.contentWindow?.navigator;
- // browsers that add MIDI to the main page only (iOS MIDI browser apps) connect there
- if(!nav?.requestMIDIAccess){fr.remove();return [await navigator.requestMIDIAccess(),()=>{}]}
- try{return [await nav.requestMIDIAccess(),()=>fr.remove()]}catch(e){fr.remove();throw e}
+ if(!noFrame){
+  const fr=document.createElement('iframe');fr.hidden=true;fr.title='MIDI';
+  await new Promise(r=>{fr.onload=r;document.body.append(fr)});
+  const nav=fr.contentWindow?.navigator;
+  try{if(nav?.requestMIDIAccess)return [await nav.requestMIDIAccess(),()=>fr.remove()]}catch(e){if(refused(e)){fr.remove();throw e}}
+  fr.remove();noFrame=true;await wait(300);
+ }
+ return [await navigator.requestMIDIAccess(),()=>{}];
 }
 // how: 'tap' = MIDI button, 'back' = page shown again, 'load' = page opened with MIDI already allowed
 async function connectMidi(how){
@@ -444,8 +448,8 @@ async function connectMidi(how){
  try{[acc,end]=await openMidi()}
  catch(e){
   if(me!==midiTry)return;
-  midiOn=false;const no=e.name==='NotAllowedError'||e.name==='SecurityError';
-  if(!micOn&&!(no&&how==='load'))srcTxt(no?'MIDI access was refused: allow MIDI for this site in the browser settings':'MIDI is stuck: close the browser completely, then open this page again',false);
+  midiOn=false;const no=refused(e);
+  if(!micOn&&!(no&&how==='load'))srcTxt(no?'MIDI access was refused: allow MIDI for this site in the browser settings':`MIDI could not start (${e.name}): restart your device, then open this page again`,false);
   return;
  }
  if(me!==midiTry){end();midiFreed=performance.now();return}
