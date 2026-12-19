@@ -47,7 +47,7 @@ if(S.v!==2){S.v=2;S.lh='auto';if(S.view==='score'&&!load('ct-set',null))S.view='
 let stats=load('ct-stats',{}),best=load('ct-best',{});
 let sess={n:0,first:0,streak:0,ms:0};
 let lastScoreText='',lock=false,ph=null,input='touch',timed=null,last='';
-const held=new Set();
+const held=new Map(); // MIDI keys now down -> the port that reported them
 
 const name=(d,a=0)=>(S.names==='fr'?FR[d%7]:LET[d%7])+(a>1?'𝄪':a>0?'♯':a<-1?'𝄫':a<0?'♭':'')+(S.octave&&S.names==='en'?Math.floor(d/7):'');
 const nkey=t=>t.clef+':'+t.d+':'+t.a;
@@ -377,16 +377,20 @@ document.addEventListener('visibilitychange',()=>{if(awake)lockScreen()});
 
 // ---------- MIDI ----------
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// One key press must count once: only the latest MIDI connection listens, a key already down on one port is
+// ignored on the others (some pianos show up as several ports), and the microphone goes off once MIDI notes arrive.
+let dropMidi=()=>{},midiTxt='';
 $('midiBtn').onclick=async()=>{
  if(!navigator.requestMIDIAccess){srcTxt(IOS?'Safari has no MIDI: use Microphone, or open this page in the free MIDIWeb Browser app (see “MIDI on iPhone” below).':'This browser has no MIDI: use Chrome or Edge, or the Microphone.',false);return}
  try{let acc=navigator.requestMIDIAccess();if(acc&&acc.then)acc=await acc;
   // works with today's Web MIDI and the older draft used by iOS MIDI browser apps
   const ins=()=>{const l=[];if(typeof acc.inputs==='function')l.push(...acc.inputs());else if(acc.inputs&&acc.inputs.forEach)acc.inputs.forEach(i=>l.push(i));return l};
-  const bind=()=>{const l=ins();l.forEach(i=>{i.onmidimessage=onMidi});if(l.length)keepAwake();srcTxt(l.length?`MIDI: ${l.map(i=>i.name).join(', ')}`:'MIDI ready: plug in your piano, then tap MIDI again',l.length>0)};
+  dropMidi();dropMidi=()=>{acc.onstatechange=null;ins().forEach(i=>{i.onmidimessage=null});held.forEach((p,m)=>keyEl(m)?.classList.remove('held'));held.clear()};
+  const bind=()=>{const l=ins();l.forEach(i=>{i.onmidimessage=e=>onMidi(e,i.id??i)});if(l.length)keepAwake();midiTxt=`MIDI: ${l.map(i=>i.name).join(', ')}`;srcTxt(l.length?midiTxt:'MIDI ready: plug in your piano, then tap MIDI again',l.length>0)};
   acc.onstatechange=bind;bind();stopMic();input='midi'}
  catch(e){srcTxt('MIDI access was refused',false)}
 };
-function onMidi(e){const D=e.data,st=D[0],m=D[1],v=D[2],c=st&0xf0;if(c===0x90&&v>0){keepAwake();held.add(m);input='midi';keyEl(m)?.classList.add('held');play(m)}else if(c===0x80||(c===0x90&&v===0)){held.delete(m);keyEl(m)?.classList.remove('held')}}
+function onMidi(e,port){const D=e.data,st=D[0],m=D[1],v=D[2],c=st&0xf0;if(c===0x90&&v>0){if(held.has(m)&&held.get(m)!==port)return;if(micOn){stopMic();srcTxt(midiTxt,true)}keepAwake();held.set(m,port);input='midi';keyEl(m)?.classList.add('held');play(m)}else if(c===0x80||(c===0x90&&v===0)){held.delete(m);keyEl(m)?.classList.remove('held')}}
 function srcTxt(t,on){$('srcTxt').textContent=t;$('srcDot').classList.toggle('on',!!on)}
 
 // ---------- microphone ----------
