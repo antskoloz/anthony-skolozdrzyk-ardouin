@@ -1,5 +1,6 @@
 // Share & favorites bar. The social and email buttons are plain links that work without JavaScript;
-// this script only enables "Copy link", "Add to favorites" and (this tool only, ADR-012) "Share on Instagram",
+// this script only enables "Copy link", "Add to favorites", and for this tool "Share on Instagram" (ADR-012)
+// and the device's own share sheet "Share…" (ADR-014),
 // and reports clicks to the existing GA4 tag.
 // No third-party script or widget is loaded.
 (function () {
@@ -10,7 +11,10 @@
   var canonical = document.querySelector('link[rel="canonical"]');
   var pageUrl = canonical ? canonical.href : location.href;
 
-  bar.querySelectorAll('[data-share-js]').forEach(function (el) { el.hidden = false; });
+  bar.querySelectorAll('[data-share-js]').forEach(function (el) {
+    if (el.getAttribute('data-share') === 'native' && !navigator.share) return; // the system share sheet only exists on phones and some browsers
+    el.hidden = false;
+  });
 
   function bookmarkHint() {
     var ua = navigator.userAgent;
@@ -59,6 +63,7 @@
     if (method === 'copy') copyLink();
     else if (method === 'bookmark') say(bookmarkHint());
     else if (method === 'instagram') instagram();
+    else if (method === 'native') { navigator.share({ title: document.title, url: pageUrl }).catch(function () {}); say(''); }
     else say('');
   });
 })();
