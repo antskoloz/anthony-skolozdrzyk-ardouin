@@ -418,8 +418,11 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 // ignored on the others (some pianos show up as several ports), and the microphone goes off once MIDI notes arrive.
 // The connection is opened inside a hidden frame, because removing the frame is the only way to really end it.
 // Android can stop reading the piano when the tablet sleeps and starts again only once every page has let go of it,
-// so the piano is released when the page is hidden and connected afresh when it is shown again.
-let dropMidi=null,midiTxt='',midiOn=false,midiTry=0,midiFreed=-1000,midiFound=false;
+// so after a minute out of sight the piano is released, and connected afresh when the page is shown again.
+// Connections are scarce: Android gives Chrome 16, and Chrome hands none back until it is closed. So never reconnect
+// after a short absence, and never retry in a loop: an open connection notices by itself when a piano turns up.
+const AWAY_MS=60000;
+let dropMidi=null,midiTxt='',midiOn=false,midiTry=0,midiFreed=-1000,midiFound=false,hiddenAt=0,awayT=0;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function freeMidi(){midiTry++;if(dropMidi){dropMidi();dropMidi=null;midiFreed=performance.now()}}
 async function openMidi(){
@@ -432,33 +435,40 @@ async function openMidi(){
 }
 // how: 'tap' = MIDI button, 'back' = page shown again, 'load' = page opened with MIDI already allowed
 async function connectMidi(how){
- freeMidi();const me=midiTry,tries=how==='back'&&midiFound?[0,1500,4000]:[0];
+ freeMidi();const me=midiTry;
  if(how==='tap')stopMic();
  if(how!=='load'&&!micOn)srcTxt('Connecting to your piano…',false);
- for(const ms of tries){
-  await wait(Math.max(ms,midiFreed+300-performance.now(),0)); // give the browser time to let go of the last connection
+ await wait(Math.max(midiFreed+300-performance.now(),0)); // give the browser time to let go of the last connection
+ if(me!==midiTry)return;
+ let acc,end;
+ try{[acc,end]=await openMidi()}
+ catch(e){
   if(me!==midiTry)return;
-  if(dropMidi){dropMidi();dropMidi=null;midiFreed=performance.now();await wait(300);if(me!==midiTry)return}
-  let acc,end;
-  try{[acc,end]=await openMidi()}catch(e){if(me===midiTry){midiOn=false;if(how!=='load'&&!micOn)srcTxt('MIDI access was refused',false)}return}
-  if(me!==midiTry){end();midiFreed=performance.now();return}
-  // works with today's Web MIDI and the older draft used by iOS MIDI browser apps
-  const ins=()=>{const l=[];if(typeof acc.inputs==='function')l.push(...acc.inputs());else if(acc.inputs&&acc.inputs.forEach)acc.inputs.forEach(i=>l.push(i));return l.filter(i=>i.state!=='disconnected')};
-  dropMidi=()=>{acc.onstatechange=null;ins().forEach(i=>{i.onmidimessage=null});held.forEach((p,m)=>keyEl(m)?.classList.remove('held'));held.clear();end()};
-  const bind=()=>{
-   const l=ins();l.forEach(i=>{i.onmidimessage=e=>onMidi(e,i.id??i)});
-   if(l.length){midiFound=true;midiTxt=`MIDI: ${l.map(i=>i.name).join(', ')}`;if(!micOn){keepAwake();input='midi';srcTxt(midiTxt,true)}}
-   else if(!micOn&&(how!=='load'||midiFound))srcTxt(midiFound?'Piano not found: unplug it and plug it back in':'MIDI ready: plug in your piano',false);
-   return l.length;
-  };
-  midiOn=true;acc.onstatechange=bind;if(bind())return;
+  midiOn=false;const no=e.name==='NotAllowedError'||e.name==='SecurityError';
+  if(!micOn&&!(no&&how==='load'))srcTxt(no?'MIDI access was refused: allow MIDI for this site in the browser settings':'MIDI is stuck: close the browser completely, then open this page again',false);
+  return;
  }
+ if(me!==midiTry){end();midiFreed=performance.now();return}
+ // works with today's Web MIDI and the older draft used by iOS MIDI browser apps
+ const ins=()=>{const l=[];if(typeof acc.inputs==='function')l.push(...acc.inputs());else if(acc.inputs&&acc.inputs.forEach)acc.inputs.forEach(i=>l.push(i));return l.filter(i=>i.state!=='disconnected')};
+ dropMidi=()=>{acc.onstatechange=null;ins().forEach(i=>{i.onmidimessage=null});held.forEach((p,m)=>keyEl(m)?.classList.remove('held'));held.clear();end()};
+ let late=how!=='back';const bind=()=>{
+  const l=ins();l.forEach(i=>{i.onmidimessage=e=>onMidi(e,i.id??i)});
+  if(l.length){midiFound=true;midiTxt=`MIDI: ${l.map(i=>i.name).join(', ')}`;if(!micOn){keepAwake();input='midi';srcTxt(midiTxt,true)}}
+  else if(!micOn&&(how!=='load'||midiFound))srcTxt(midiFound?(late?'Piano not found: unplug it and plug it back in':'Looking for your piano…'):'MIDI ready: plug in your piano',false);
+ };
+ midiOn=true;acc.onstatechange=bind;bind();
+ if(!late)setTimeout(()=>{late=true;if(me===midiTry)bind()},5000);
 }
 $('midiBtn').onclick=()=>{
  if(!navigator.requestMIDIAccess){srcTxt(IOS?'Safari has no MIDI: use Microphone, or open this page in the free MIDIWeb Browser app (see “MIDI on iPhone” below).':'This browser has no MIDI: use Chrome or Edge, or the Microphone.',false);return}
  connectMidi('tap');
 };
-document.addEventListener('visibilitychange',()=>{if(!midiOn)return;if(document.visibilityState==='visible')connectMidi('back');else freeMidi()});
+document.addEventListener('visibilitychange',()=>{
+ clearTimeout(awayT);if(!midiOn)return;
+ if(document.visibilityState!=='visible'){hiddenAt=Date.now();awayT=setTimeout(freeMidi,AWAY_MS)}
+ else if(!dropMidi||Date.now()-hiddenAt>=AWAY_MS)connectMidi('back');
+});
 // MIDI allowed on an earlier visit: connect without a tap, so a refresh is enough
 if(navigator.requestMIDIAccess)navigator.permissions?.query({name:'midi'}).then(p=>{if(p.state==='granted'&&!midiOn&&!midiTry&&document.visibilityState==='visible')connectMidi('load')}).catch(()=>{});
 function onMidi(e,port){const D=e.data,st=D[0],m=D[1],v=D[2],c=st&0xf0;if(c===0x90&&v>0){if(held.has(m)&&held.get(m)!==port)return;if(micOn){stopMic();srcTxt(midiTxt,true)}keepAwake();held.set(m,port);input='midi';keyEl(m)?.classList.add('held');play(m)}else if(c===0x80||(c===0x90&&v===0)){held.delete(m);keyEl(m)?.classList.remove('held')}}
