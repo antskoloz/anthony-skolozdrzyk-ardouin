@@ -276,9 +276,10 @@ $('dShare').onclick=async()=>{
  try{await navigator.clipboard.writeText(text);$('dMsg').textContent='Copied. Paste it into a post or a message.'}catch(e){$('dMsg').textContent=text}
 };
 
-// ---------- site header ----------
+// ---------- share dialog and footer ----------
+$('shareBtn').onclick=()=>$('shareDlg').showModal();
+$('shClose').onclick=()=>$('shareDlg').close();
 $('year').textContent=new Date().getFullYear();
-$('nav-toggle').addEventListener('click',()=>{const open=$('nav-mobile').classList.toggle('is-open');$('nav-toggle').setAttribute('aria-expanded',String(open))});
 
 apply();
 }

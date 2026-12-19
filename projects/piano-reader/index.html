@@ -32,6 +32,7 @@
 <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="clefs.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/fonts.css">
+<meta name="theme-color" content="#1d2433">
 <link rel="stylesheet" href="tool.css">
 <script type="application/ld+json">
 {
@@ -62,135 +63,53 @@
 </script>
 </head>
 <body>
-<a class="skip-link" href="#main-content">Skip to content</a>
-
-<header class="site-header">
-  <div class="site-header__inner">
-    <a class="logo" href="https://anthonysko.com/">
-      <span class="logo-mark">AS</span>
-      <span>Anthony Skolozdrzyk-Ardouin</span>
-    </a>
-    <nav class="nav-desktop" aria-label="Primary">
-      <ul class="nav-links">
-        <li><a href="https://anthonysko.com/#about">About</a></li>
-        <li><a href="https://anthonysko.com/#experience">Experience</a></li>
-        <li><a href="https://anthonysko.com/#skills">Skills</a></li>
-        <li><a href="https://anthonysko.com/#work" aria-current="true">Free tools</a></li>
-        <li><a href="https://anthonysko.com/blog/">Blog</a></li>
-        <li><a href="https://anthonysko.com/#faq">FAQ</a></li>
-        <li><a href="https://anthonysko.com/#contact">Contact</a></li>
-      </ul>
-      <a class="btn btn-primary btn-sm" href="https://anthonysko.com/#contact">Let's chat</a>
-    </nav>
-    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-  <nav class="nav-mobile" id="nav-mobile" aria-label="Mobile">
-    <a href="https://anthonysko.com/#about">About</a>
-    <a href="https://anthonysko.com/#experience">Experience</a>
-    <a href="https://anthonysko.com/#skills">Skills</a>
-    <a href="https://anthonysko.com/#work">Free tools</a>
+<div class="app" id="trainer">
+ <header class="app-head">
+  <div class="brand">
+   <h1>Clef trainer</h1>
+   <nav class="home-links" aria-label="Site">
+    <a href="https://anthonysko.com/">Home</a>
     <a href="https://anthonysko.com/blog/">Blog</a>
-    <a href="https://anthonysko.com/#faq">FAQ</a>
-    <a href="https://anthonysko.com/#contact">Contact</a>
-  </nav>
-</header>
-
-<div class="tool-bar">
-  <div class="tool-bar__inner">
-    <a class="tool-bar__title" href="./">Piano Sight-Reading Trainer</a>
-    <nav aria-label="Piano Sight-Reading Trainer">
-      <ul class="tool-bar__nav">
-        <li><a href="#trainer">Trainer</a></li>
-        <li><a href="#practise">How to practise</a></li>
-        <li><a href="#methodology">How it works</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ul>
-    </nav>
+   </nav>
   </div>
+  <div class="seg" id="views" role="group" aria-label="Mode">
+   <button type="button" data-v="score">Sight-reading</button>
+   <button type="button" data-v="single">Single notes</button>
+  </div>
+  <div class="seg" id="modes" role="group" aria-label="Hands">
+   <button type="button" data-m="treble">Right hand · G clef</button>
+   <button type="button" data-m="bass">Left hand · F clef</button>
+   <button type="button" data-m="grand" id="eitherBtn">Either hand</button>
+   <button type="button" data-m="both">Hands together</button>
+  </div>
+  <div class="seg">
+   <button type="button" class="tb" id="timer">60 s challenge</button>
+   <button type="button" class="tb" id="setBtn">Settings</button>
+   <button type="button" class="tb" id="shareBtn">Share</button>
+  </div>
+ </header>
+ <main class="app-main" id="main-content">
+  <div class="tr-bar">
+   <span class="stat">Streak <b id="streak">0</b></span>
+   <span class="stat">First try <b id="acc">–</b></span>
+   <span class="stat">Avg time <b id="avg">–</b></span>
+   <span class="stat" id="clock" hidden>Time <b id="left">60</b></span>
+   <span id="src"><span class="dot" id="srcDot"></span><span id="srcTxt">Tap the keys below, or connect your piano</span>
+    <button type="button" class="tb lt" id="midiBtn">MIDI</button>
+    <button type="button" class="tb lt" id="micBtn">Microphone</button></span>
+  </div>
+  <div id="stageWrap">
+   <svg id="staff" role="img" aria-label="Music to play"></svg>
+   <div id="msg" aria-live="polite"></div>
+   <div id="phraseBtns"><button type="button" class="tb lt" id="again">Repeat this phrase</button><button type="button" class="tb lt" id="newP">New phrase</button></div>
+  </div>
+ </main>
+ <div class="kbwrap"><div id="kb"></div></div>
 </div>
 
-<main id="main-content">
-  <section class="hero">
-    <div class="wrap">
-      <span class="badge-free">Free tool</span>
-      <h1>Piano sight-reading trainer: treble and bass clef</h1>
-      <p class="hero__lead">Read real phrases on the G and F clefs and play them on your piano. Every note is checked as you play, so your eyes and hands learn to find the keys without thinking.</p>
-      <p class="hero__free">Free for everyone to use, no sign-up. Connect your piano with MIDI, use your phone's microphone, or tap the keys on screen.</p>
-    </div>
-  </section>
-
-  <section id="trainer" class="wrap" aria-label="Piano sight-reading trainer">
-    <div class="trainer">
-      <div class="tr-head">
-        <div class="seg" id="views" role="group" aria-label="Mode">
-          <button type="button" data-v="score">Sight-reading</button>
-          <button type="button" data-v="single">Single notes</button>
-        </div>
-        <div class="seg" id="modes" role="group" aria-label="Hands">
-          <button type="button" data-m="treble">Right hand · G clef</button>
-          <button type="button" data-m="bass">Left hand · F clef</button>
-          <button type="button" data-m="grand" id="eitherBtn">Either hand</button>
-          <button type="button" data-m="both">Hands together</button>
-        </div>
-        <div class="seg">
-          <button type="button" class="tb" id="timer">60 s challenge</button>
-          <button type="button" class="tb" id="setBtn">Settings</button>
-        </div>
-      </div>
-      <div class="tr-main">
-        <div class="tr-bar">
-          <span class="stat">Streak <b id="streak">0</b></span>
-          <span class="stat">First try <b id="acc">–</b></span>
-          <span class="stat">Avg time <b id="avg">–</b></span>
-          <span class="stat" id="clock" hidden>Time <b id="left">60</b></span>
-          <span id="src"><span class="dot" id="srcDot"></span><span id="srcTxt">Tap the keys below, or connect your piano</span>
-            <button type="button" class="tb lt" id="midiBtn">MIDI</button>
-            <button type="button" class="tb lt" id="micBtn">Microphone</button></span>
-        </div>
-        <div id="stageWrap">
-          <svg id="staff" role="img" aria-label="Music to play"></svg>
-          <div id="msg" aria-live="polite"></div>
-          <div id="phraseBtns"><button type="button" class="tb lt" id="again">Repeat this phrase</button><button type="button" class="tb lt" id="newP">New phrase</button></div>
-        </div>
-      </div>
-      <div class="kbwrap"><div id="kb"></div></div>
-    </div>
-    <p class="hint">Your settings, weakest notes and best scores are saved only on this device. Microphone sound is analysed in your browser and never recorded or sent.</p>
-  </section>
-
-  <dialog id="settings" class="tr-dlg">
-    <h2>Settings</h2>
-    <h3>Sight-reading</h3>
-    <div class="row"><label for="key">Key</label><select id="key"><option value="C">C major</option><option value="G">G major (1 sharp)</option><option value="F">F major (1 flat)</option><option value="R">Random</option></select></div>
-    <div class="row"><label for="lh">Left hand plays</label><select id="lh"><option value="root">Whole-note roots</option><option value="roots5">Root and fifth</option><option value="broken">Broken chords</option><option value="block">Block chords</option></select></div>
-    <div class="row"><label for="rhythm">Right-hand rhythm</label><select id="rhythm"><option value="q">Quarter notes</option><option value="mix">Mixed</option></select></div>
-    <div class="row"><label for="bars">Phrase length</label><select id="bars"><option value="2">2 bars</option><option value="4">4 bars</option></select></div>
-    <h3>Both modes</h3>
-    <div class="row"><label for="level">Range</label><select id="level"><option value="1">On the staff</option><option value="2">Staff + 2 ledger lines</option><option value="3">Wide (3 ledger lines)</option></select></div>
-    <div class="row"><label for="names">Note names</label><select id="names"><option value="en">C D E F G A B</option><option value="fr">Do Ré Mi Fa Sol La Si</option></select></div>
-    <div class="row"><label for="kbsize">Keyboard</label><select id="kbsize"><option value="full">Full 88 keys</option><option value="fit">Only the range in play</option></select></div>
-    <div class="row"><label for="octave">Octave must be exact</label><input type="checkbox" id="octave"></div>
-    <div class="row"><label for="hint">Show the right key after a mistake</label><input type="checkbox" id="hint"></div>
-    <div class="row"><label for="labels">Letters on the keyboard</label><input type="checkbox" id="labels"></div>
-    <h3>Single notes</h3>
-    <div class="row"><label for="accid">Include sharps and flats</label><input type="checkbox" id="accid"></div>
-    <div class="row"><label for="focus">Focus on my weak notes</label><input type="checkbox" id="focus"></div>
-    <p class="note">Weakest notes so far:</p><div id="weak"></div>
-    <div class="row" style="border:0"><button type="button" class="tb lt bad" id="reset">Reset my stats</button><button type="button" class="tb main" id="close">Done</button></div>
-    <p class="note">Notes played together (chords, both hands) can be pressed in any order, as long as all are played before you move on. The microphone hears one note at a time and ignores octaves, so play chords one note after another.</p>
-  </dialog>
-
-  <dialog id="done" class="tr-dlg">
-    <h2>Time!</h2>
-    <div class="big" id="dScore">0</div>
-    <p id="dTxt"></p>
-    <p class="note" id="dMsg" aria-live="polite"></p>
-    <div class="row" style="border:0;justify-content:flex-end"><button type="button" class="tb lt" id="dShare">Share my score</button><button type="button" class="tb main" id="dClose">Keep practising</button></div>
-  </dialog>
-
-  <section id="practise" class="section wrap narrow">
+<div class="info">
+ <p class="info-lead">Free for everyone to use, no sign-up. Your settings, weakest notes and best scores are saved only on this device; microphone sound is analysed in your browser and never recorded or sent.</p>
+ <section id="practise" class="info-sec">
     <h2>How to practise</h2>
     <ol class="steps">
       <li><strong>One hand at a time.</strong> Start with <em>Right hand · G clef</em>, quarter notes and the range "On the staff". Then the same with <em>Left hand · F clef</em> and whole-note roots.</li>
@@ -200,8 +119,7 @@
     </ol>
     <p class="muted">A wrong note is named and the right key lights up, but the music waits for you: there is no tempo to keep, so accuracy comes first and speed follows.</p>
   </section>
-
-  <section id="methodology" class="section wrap narrow">
+ <section id="methodology" class="info-sec">
     <h2>How it works</h2>
     <p><strong>Phrases.</strong> Each phrase is 2 or 4 bars in 4/4 built on a common chord progression such as I–V–vi–IV or I–IV–V–I. The right-hand melody moves mostly by step, lands on a note of the chord on the strong beats and ends on the home note. The left hand plays the same chords on the F clef: whole-note roots, root and fifth, broken chords or block chords. In G and F major the sharp or flat is shown once in the key signature, as in printed music.</p>
     <p><strong>Checking your playing.</strong> With MIDI, each key you press arrives as an exact note number and is compared with the note on the staff. With the microphone, the trainer finds the pitch of the sound by autocorrelation (it looks for the repeating period of the wave) and waits until the same note is heard on three readings in a row; because a piano's overtones can fool this by an octave, microphone mode accepts the right note in any octave.</p>
@@ -209,8 +127,7 @@
     <p><strong>Weak notes.</strong> In single-note mode each note is picked with a weight of 1 + 4 × (share of times you missed it) + (your average time on it ÷ 1.5 s, capped at 3), so the notes you miss or hesitate on come back more often.</p>
     <p><strong>Limits:</strong> the trainer checks which notes you play, not rhythm, tempo or dynamics. The microphone hears one note at a time and works best in a quiet room with the phone close to the piano. iPhone browsers do not support MIDI, so on iPhone use the microphone.</p>
   </section>
-
-  <section id="faq" class="section wrap narrow faq">
+ <section id="faq" class="info-sec faq">
     <h2>Frequently asked questions</h2>
     <details>
       <summary>How does the trainer know what I played?</summary>
@@ -233,9 +150,41 @@
       <p>No recording is made. Microphone sound is analysed in your browser and never stored or sent. Your settings, weakest notes and best scores are saved only on your own device so the trainer can adapt, and you can reset them in Settings.</p>
     </details>
   </section>
+ <aside class="disclaimer" aria-labelledby="disclaimer-title">
+      <h2 id="disclaimer-title">Free tool &amp; disclaimer</h2>
+      <p>This tool is provided free of charge for general informational and educational purposes only. It is offered "as is", without warranty of any kind, and does not constitute professional or music-teaching advice. Note detection depends on your instrument, connection and surroundings and may make mistakes; you are solely responsible for how you use the results. To the fullest extent permitted by law, the author accepts no liability for any loss or damage arising from use of this tool. This is an independent personal initiative by Anthony Skolozdrzyk-Ardouin; it is not affiliated with, endorsed by, or representative of any current or former employer. Everything runs in your browser: microphone sound is analysed on your device and is never recorded, stored or sent, and your settings, weakest notes and best scores are saved only on your own device. Anonymous usage analytics (Google Analytics) are collected on this site.</p>
+    </aside>
+ <footer class="info-foot">
+  <p>&copy; <span id="year">2026</span> Anthony Skolozdrzyk-Ardouin. Free tool for free use.</p>
+  <p><a href="https://anthonysko.com/">Home</a> &middot; <a href="https://anthonysko.com/#work">More free tools</a> &middot; <a href="https://anthonysko.com/blog/">Blog</a></p>
+ </footer>
+</div>
 
-  <section class="wrap narrow">
-    <div class="share-bar" role="group" aria-labelledby="share-title" data-type="tool">
+<dialog id="settings" >
+    <h2>Settings</h2>
+    <h3>Sight-reading</h3>
+    <div class="row"><label for="key">Key</label><select id="key"><option value="C">C major</option><option value="G">G major (1 sharp)</option><option value="F">F major (1 flat)</option><option value="R">Random</option></select></div>
+    <div class="row"><label for="lh">Left hand plays</label><select id="lh"><option value="root">Whole-note roots</option><option value="roots5">Root and fifth</option><option value="broken">Broken chords</option><option value="block">Block chords</option></select></div>
+    <div class="row"><label for="rhythm">Right-hand rhythm</label><select id="rhythm"><option value="q">Quarter notes</option><option value="mix">Mixed</option></select></div>
+    <div class="row"><label for="bars">Phrase length</label><select id="bars"><option value="2">2 bars</option><option value="4">4 bars</option></select></div>
+    <h3>Both modes</h3>
+    <div class="row"><label for="level">Range</label><select id="level"><option value="1">On the staff</option><option value="2">Staff + 2 ledger lines</option><option value="3">Wide (3 ledger lines)</option></select></div>
+    <div class="row"><label for="names">Note names</label><select id="names"><option value="en">C D E F G A B</option><option value="fr">Do Ré Mi Fa Sol La Si</option></select></div>
+    <div class="row"><label for="kbsize">Keyboard</label><select id="kbsize"><option value="full">Full 88 keys</option><option value="fit">Only the range in play</option></select></div>
+    <div class="row"><label for="octave">Octave must be exact</label><input type="checkbox" id="octave"></div>
+    <div class="row"><label for="hint">Show the right key after a mistake</label><input type="checkbox" id="hint"></div>
+    <div class="row"><label for="labels">Letters on the keyboard</label><input type="checkbox" id="labels"></div>
+    <h3>Single notes</h3>
+    <div class="row"><label for="accid">Include sharps and flats</label><input type="checkbox" id="accid"></div>
+    <div class="row"><label for="focus">Focus on my weak notes</label><input type="checkbox" id="focus"></div>
+    <p class="note">Weakest notes so far:</p><div id="weak"></div>
+    <div class="row" style="border:0"><button type="button" class="tb lt bad" id="reset">Reset my stats</button><button type="button" class="tb main" id="close">Done</button></div>
+    <p class="note">Notes played together (chords, both hands) can be pressed in any order, as long as all are played before you move on. The microphone hears one note at a time and ignores octaves, so play chords one note after another.</p>
+  </dialog>
+
+<dialog id="shareDlg">
+ <h2>Share Clef trainer</h2>
+ <div class="share-bar" role="group" aria-labelledby="share-title" data-type="tool">
       <p class="share-title" id="share-title">Found this tool useful? Share it or save it.</p>
       <div class="share-actions">
         <a class="share-btn" data-share="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fanthonysko.com%2Fprojects%2Fpiano-reader%2F" target="_blank" rel="noopener noreferrer">Share on LinkedIn</a>
@@ -249,22 +198,16 @@
       </div>
       <p class="share-status" aria-live="polite"></p>
     </div>
-  </section>
+ <div class="row" style="border:0;justify-content:flex-end"><button type="button" class="tb main" id="shClose">Close</button></div>
+</dialog>
 
-  <section class="wrap narrow">
-    <aside class="disclaimer" aria-labelledby="disclaimer-title">
-      <h2 id="disclaimer-title">Free tool &amp; disclaimer</h2>
-      <p>This tool is provided free of charge for general informational and educational purposes only. It is offered "as is", without warranty of any kind, and does not constitute professional or music-teaching advice. Note detection depends on your instrument, connection and surroundings and may make mistakes; you are solely responsible for how you use the results. To the fullest extent permitted by law, the author accepts no liability for any loss or damage arising from use of this tool. This is an independent personal initiative by Anthony Skolozdrzyk-Ardouin; it is not affiliated with, endorsed by, or representative of any current or former employer. Everything runs in your browser: microphone sound is analysed on your device and is never recorded, stored or sent, and your settings, weakest notes and best scores are saved only on your own device. Anonymous usage analytics (Google Analytics) are collected on this site.</p>
-    </aside>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="wrap site-footer__inner">
-    <p>&copy; <span id="year">2026</span> Anthony Skolozdrzyk-Ardouin. Free tool for free use.</p>
-    <p><a href="https://anthonysko.com/">Home</a> &middot; <a href="https://anthonysko.com/#work">More free tools</a> &middot; <a href="https://anthonysko.com/blog/">Blog</a></p>
-  </div>
-</footer>
+<dialog id="done" >
+    <h2>Time!</h2>
+    <div class="big" id="dScore">0</div>
+    <p id="dTxt"></p>
+    <p class="note" id="dMsg" aria-live="polite"></p>
+    <div class="row" style="border:0;justify-content:flex-end"><button type="button" class="tb lt" id="dShare">Share my score</button><button type="button" class="tb main" id="dClose">Keep practising</button></div>
+  </dialog>
 
 <script src="tool.js"></script>
 <script src="share.js" defer></script>
