@@ -69,6 +69,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://anthonysko.com/projects/piano-reader/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://anthonysko.com/projects/decline-code-lookup/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

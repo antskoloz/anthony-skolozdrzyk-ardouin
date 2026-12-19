@@ -856,6 +856,23 @@ p {
   margin-bottom: 0;
 }
 
+/* Side project block under the free-tools grid (ADR-012) */
+.side-project {
+  margin-top: 48px;
+}
+
+.side-project h3 {
+  font-size: 1.25rem;
+  margin-bottom: 6px;
+}
+
+.side-project > p {
+  color: var(--text-muted);
+  max-width: 760px;
+  margin-bottom: 20px;
+  font-size: 0.95rem;
+}
+
 .badge-free {
   display: inline-flex;
   align-items: center;

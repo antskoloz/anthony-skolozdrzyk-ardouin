@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Piano Sight-Reading Trainer: Treble &amp; Bass Clef</title>
+<meta name="description" content="Free piano sight-reading trainer: read real phrases on the treble (G) and bass (F) clef and play them on your piano. It checks every note through MIDI or your phone's microphone and drills your weakest notes. No sign-up.">
+<meta name="author" content="Anthony Skolozdrzyk-Ardouin">
+<meta name="robots" content="index, follow">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QXP44186J4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-QXP44186J4');
+</script>
+<link rel="canonical" href="https://anthonysko.com/projects/piano-reader/">
+<meta property="og:site_name" content="Anthony Skolozdrzyk-Ardouin">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free Piano Sight-Reading Trainer: Treble &amp; Bass Clef">
+<meta property="og:description" content="Read real phrases on the G and F clefs and play them on your piano. Every note is checked as you play. Free, no sign-up.">
+<meta property="og:url" content="https://anthonysko.com/projects/piano-reader/">
+<meta property="og:image" content="https://anthonysko.com/assets/img/og/tool-piano-reader.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Piano Sight-Reading Trainer: Treble &amp; Bass Clef">
+<meta name="twitter:description" content="Read real phrases on the G and F clefs and play them on your piano. Every note is checked as you play. Free, no sign-up.">
+<meta name="twitter:image" content="https://anthonysko.com/assets/img/og/tool-piano-reader.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="clefs.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="tool.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Piano Sight-Reading Trainer",
+  "url": "https://anthonysko.com/projects/piano-reader/",
+  "description": "Free piano sight-reading trainer: phrases on the treble and bass clef built on real chord progressions, checked note by note through MIDI, the microphone or an on-screen 88-key keyboard.",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (web browser)",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "author": { "@type": "Person", "name": "Anthony Skolozdrzyk-Ardouin", "url": "https://anthonysko.com/" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "How does the trainer know what I played?", "acceptedAnswer": { "@type": "Answer", "text": "Connect a digital piano with a USB or MIDI cable and press MIDI, and the trainer reads every key exactly. Without a cable, press Microphone and it listens to your piano and works out the note from the sound. You can also tap the keys on screen." } },
+    { "@type": "Question", "name": "Does it work on iPhone?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, with the microphone. iPhone browsers do not support MIDI, so on iPhone open the page in Safari, press Microphone and play one note at a time. On a computer or an Android phone, Chrome and Edge can read MIDI directly." } },
+    { "@type": "Question", "name": "What is the difference between the treble clef and the bass clef?", "acceptedAnswer": { "@type": "Answer", "text": "The treble or G clef curls around the G line and is usually read by the right hand; the bass or F clef has two dots around the F line and is usually read by the left hand. The same position on the staff means a different note in each clef, which is why both need practice." } },
+    { "@type": "Question", "name": "How should I practise with it?", "acceptedAnswer": { "@type": "Answer", "text": "Start with one hand at a time, quarter notes and whole-note roots in the left hand. Repeat the same phrase until it is fluent to build muscle memory, then press New phrase to train real sight-reading. Move to both hands, broken chords and the keys of G and F when you get most notes right first time." } },
+    { "@type": "Question", "name": "Is my playing recorded or my data stored?", "acceptedAnswer": { "@type": "Answer", "text": "No recording is made. Microphone sound is analysed in your browser and never stored or sent. Your settings, weakest notes and best scores are saved only on your own device so the trainer can adapt, and you can reset them in Settings." } }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="logo" href="https://anthonysko.com/">
+      <span class="logo-mark">AS</span>
+      <span>Anthony Skolozdrzyk-Ardouin</span>
+    </a>
+    <nav class="nav-desktop" aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="https://anthonysko.com/#about">About</a></li>
+        <li><a href="https://anthonysko.com/#experience">Experience</a></li>
+        <li><a href="https://anthonysko.com/#skills">Skills</a></li>
+        <li><a href="https://anthonysko.com/#work" aria-current="true">Free tools</a></li>
+        <li><a href="https://anthonysko.com/blog/">Blog</a></li>
+        <li><a href="https://anthonysko.com/#faq">FAQ</a></li>
+        <li><a href="https://anthonysko.com/#contact">Contact</a></li>
+      </ul>
+      <a class="btn btn-primary btn-sm" href="https://anthonysko.com/#contact">Let's chat</a>
+    </nav>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-mobile" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <nav class="nav-mobile" id="nav-mobile" aria-label="Mobile">
+    <a href="https://anthonysko.com/#about">About</a>
+    <a href="https://anthonysko.com/#experience">Experience</a>
+    <a href="https://anthonysko.com/#skills">Skills</a>
+    <a href="https://anthonysko.com/#work">Free tools</a>
+    <a href="https://anthonysko.com/blog/">Blog</a>
+    <a href="https://anthonysko.com/#faq">FAQ</a>
+    <a href="https://anthonysko.com/#contact">Contact</a>
+  </nav>
+</header>
+
+<div class="tool-bar">
+  <div class="tool-bar__inner">
+    <a class="tool-bar__title" href="./">Piano Sight-Reading Trainer</a>
+    <nav aria-label="Piano Sight-Reading Trainer">
+      <ul class="tool-bar__nav">
+        <li><a href="#trainer">Trainer</a></li>
+        <li><a href="#practise">How to practise</a></li>
+        <li><a href="#methodology">How it works</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<main id="main-content">
+  <section class="hero">
+    <div class="wrap">
+      <span class="badge-free">Free tool</span>
+      <h1>Piano sight-reading trainer: treble and bass clef</h1>
+      <p class="hero__lead">Read real phrases on the G and F clefs and play them on your piano. Every note is checked as you play, so your eyes and hands learn to find the keys without thinking.</p>
+      <p class="hero__free">Free for everyone to use, no sign-up. Connect your piano with MIDI, use your phone's microphone, or tap the keys on screen.</p>
+    </div>
+  </section>
+
+  <section id="trainer" class="wrap" aria-label="Piano sight-reading trainer">
+    <div class="trainer">
+      <div class="tr-head">
+        <div class="seg" id="views" role="group" aria-label="Mode">
+          <button type="button" data-v="score">Sight-reading</button>
+          <button type="button" data-v="single">Single notes</button>
+        </div>
+        <div class="seg" id="modes" role="group" aria-label="Hands">
+          <button type="button" data-m="treble">Right hand · G clef</button>
+          <button type="button" data-m="bass">Left hand · F clef</button>
+          <button type="button" data-m="grand" id="eitherBtn">Either hand</button>
+          <button type="button" data-m="both">Hands together</button>
+        </div>
+        <div class="seg">
+          <button type="button" class="tb" id="timer">60 s challenge</button>
+          <button type="button" class="tb" id="setBtn">Settings</button>
+        </div>
+      </div>
+      <div class="tr-main">
+        <div class="tr-bar">
+          <span class="stat">Streak <b id="streak">0</b></span>
+          <span class="stat">First try <b id="acc">–</b></span>
+          <span class="stat">Avg time <b id="avg">–</b></span>
+          <span class="stat" id="clock" hidden>Time <b id="left">60</b></span>
+          <span id="src"><span class="dot" id="srcDot"></span><span id="srcTxt">Tap the keys below, or connect your piano</span>
+            <button type="button" class="tb lt" id="midiBtn">MIDI</button>
+            <button type="button" class="tb lt" id="micBtn">Microphone</button></span>
+        </div>
+        <div id="stageWrap">
+          <svg id="staff" role="img" aria-label="Music to play"></svg>
+          <div id="msg" aria-live="polite"></div>
+          <div id="phraseBtns"><button type="button" class="tb lt" id="again">Repeat this phrase</button><button type="button" class="tb lt" id="newP">New phrase</button></div>
+        </div>
+      </div>
+      <div class="kbwrap"><div id="kb"></div></div>
+    </div>
+    <p class="hint">Your settings, weakest notes and best scores are saved only on this device. Microphone sound is analysed in your browser and never recorded or sent.</p>
+  </section>
+
+  <dialog id="settings" class="tr-dlg">
+    <h2>Settings</h2>
+    <h3>Sight-reading</h3>
+    <div class="row"><label for="key">Key</label><select id="key"><option value="C">C major</option><option value="G">G major (1 sharp)</option><option value="F">F major (1 flat)</option><option value="R">Random</option></select></div>
+    <div class="row"><label for="lh">Left hand plays</label><select id="lh"><option value="root">Whole-note roots</option><option value="roots5">Root and fifth</option><option value="broken">Broken chords</option><option value="block">Block chords</option></select></div>
+    <div class="row"><label for="rhythm">Right-hand rhythm</label><select id="rhythm"><option value="q">Quarter notes</option><option value="mix">Mixed</option></select></div>
+    <div class="row"><label for="bars">Phrase length</label><select id="bars"><option value="2">2 bars</option><option value="4">4 bars</option></select></div>
+    <h3>Both modes</h3>
+    <div class="row"><label for="level">Range</label><select id="level"><option value="1">On the staff</option><option value="2">Staff + 2 ledger lines</option><option value="3">Wide (3 ledger lines)</option></select></div>
+    <div class="row"><label for="names">Note names</label><select id="names"><option value="en">C D E F G A B</option><option value="fr">Do Ré Mi Fa Sol La Si</option></select></div>
+    <div class="row"><label for="kbsize">Keyboard</label><select id="kbsize"><option value="full">Full 88 keys</option><option value="fit">Only the range in play</option></select></div>
+    <div class="row"><label for="octave">Octave must be exact</label><input type="checkbox" id="octave"></div>
+    <div class="row"><label for="hint">Show the right key after a mistake</label><input type="checkbox" id="hint"></div>
+    <div class="row"><label for="labels">Letters on the keyboard</label><input type="checkbox" id="labels"></div>
+    <h3>Single notes</h3>
+    <div class="row"><label for="accid">Include sharps and flats</label><input type="checkbox" id="accid"></div>
+    <div class="row"><label for="focus">Focus on my weak notes</label><input type="checkbox" id="focus"></div>
+    <p class="note">Weakest notes so far:</p><div id="weak"></div>
+    <div class="row" style="border:0"><button type="button" class="tb lt bad" id="reset">Reset my stats</button><button type="button" class="tb main" id="close">Done</button></div>
+    <p class="note">Notes played together (chords, both hands) can be pressed in any order, as long as all are played before you move on. The microphone hears one note at a time and ignores octaves, so play chords one note after another.</p>
+  </dialog>
+
+  <dialog id="done" class="tr-dlg">
+    <h2>Time!</h2>
+    <div class="big" id="dScore">0</div>
+    <p id="dTxt"></p>
+    <p class="note" id="dMsg" aria-live="polite"></p>
+    <div class="row" style="border:0;justify-content:flex-end"><button type="button" class="tb lt" id="dShare">Share my score</button><button type="button" class="tb main" id="dClose">Keep practising</button></div>
+  </dialog>
+
+  <section id="practise" class="section wrap narrow">
+    <h2>How to practise</h2>
+    <ol class="steps">
+      <li><strong>One hand at a time.</strong> Start with <em>Right hand · G clef</em>, quarter notes and the range "On the staff". Then the same with <em>Left hand · F clef</em> and whole-note roots.</li>
+      <li><strong>Repeat, then read.</strong> Play the same phrase two or three times with <em>Repeat this phrase</em> to build muscle memory, then press <em>New phrase</em> to train real sight-reading on music you have never seen.</li>
+      <li><strong>Both hands.</strong> Switch to <em>Hands together</em>. Notes that sound together can be pressed in any order, so you can focus on reading rather than timing.</li>
+      <li><strong>Make it harder.</strong> Try broken chords in the left hand, the keys of G and F, and ledger lines. Use <em>Single notes</em> with "Focus on my weak notes" to drill the notes you still hesitate on.</li>
+    </ol>
+    <p class="muted">A wrong note is named and the right key lights up, but the music waits for you: there is no tempo to keep, so accuracy comes first and speed follows.</p>
+  </section>
+
+  <section id="methodology" class="section wrap narrow">
+    <h2>How it works</h2>
+    <p><strong>Phrases.</strong> Each phrase is 2 or 4 bars in 4/4 built on a common chord progression such as I–V–vi–IV or I–IV–V–I. The right-hand melody moves mostly by step, lands on a note of the chord on the strong beats and ends on the home note. The left hand plays the same chords on the F clef: whole-note roots, root and fifth, broken chords or block chords. In G and F major the sharp or flat is shown once in the key signature, as in printed music.</p>
+    <p><strong>Checking your playing.</strong> With MIDI, each key you press arrives as an exact note number and is compared with the note on the staff. With the microphone, the trainer finds the pitch of the sound by autocorrelation (it looks for the repeating period of the wave) and waits until the same note is heard on three readings in a row; because a piano's overtones can fool this by an octave, microphone mode accepts the right note in any octave.</p>
+    <div class="formula">note number = 69 + 12 × log₂(frequency ÷ 440 Hz)      (A4 = 440 Hz = note 69, middle C = note 60)</div>
+    <p><strong>Weak notes.</strong> In single-note mode each note is picked with a weight of 1 + 4 × (share of times you missed it) + (your average time on it ÷ 1.5 s, capped at 3), so the notes you miss or hesitate on come back more often.</p>
+    <p><strong>Limits:</strong> the trainer checks which notes you play, not rhythm, tempo or dynamics. The microphone hears one note at a time and works best in a quiet room with the phone close to the piano. iPhone browsers do not support MIDI, so on iPhone use the microphone.</p>
+  </section>
+
+  <section id="faq" class="section wrap narrow faq">
+    <h2>Frequently asked questions</h2>
+    <details>
+      <summary>How does the trainer know what I played?</summary>
+      <p>Connect a digital piano with a USB or MIDI cable and press MIDI, and the trainer reads every key exactly. Without a cable, press Microphone and it listens to your piano and works out the note from the sound. You can also tap the keys on screen.</p>
+    </details>
+    <details>
+      <summary>Does it work on iPhone?</summary>
+      <p>Yes, with the microphone. iPhone browsers do not support MIDI, so on iPhone open the page in Safari, press Microphone and play one note at a time. On a computer or an Android phone, Chrome and Edge can read MIDI directly.</p>
+    </details>
+    <details>
+      <summary>What is the difference between the treble clef and the bass clef?</summary>
+      <p>The treble or G clef curls around the G line and is usually read by the right hand; the bass or F clef has two dots around the F line and is usually read by the left hand. The same position on the staff means a different note in each clef, which is why both need practice.</p>
+    </details>
+    <details>
+      <summary>How should I practise with it?</summary>
+      <p>Start with one hand at a time, quarter notes and whole-note roots in the left hand. Repeat the same phrase until it is fluent to build muscle memory, then press New phrase to train real sight-reading. Move to both hands, broken chords and the keys of G and F when you get most notes right first time.</p>
+    </details>
+    <details>
+      <summary>Is my playing recorded or my data stored?</summary>
+      <p>No recording is made. Microphone sound is analysed in your browser and never stored or sent. Your settings, weakest notes and best scores are saved only on your own device so the trainer can adapt, and you can reset them in Settings.</p>
+    </details>
+  </section>
+
+  <section class="wrap narrow">
+    <div class="share-bar" role="group" aria-labelledby="share-title" data-type="tool">
+      <p class="share-title" id="share-title">Found this tool useful? Share it or save it.</p>
+      <div class="share-actions">
+        <a class="share-btn" data-share="linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fanthonysko.com%2Fprojects%2Fpiano-reader%2F" target="_blank" rel="noopener noreferrer">Share on LinkedIn</a>
+        <a class="share-btn" data-share="x" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fanthonysko.com%2Fprojects%2Fpiano-reader%2F&amp;text=Free%20Piano%20Sight-Reading%20Trainer%3A%20Treble%20%26%20Bass%20Clef" target="_blank" rel="noopener noreferrer">Share on X</a>
+        <a class="share-btn" data-share="facebook" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fanthonysko.com%2Fprojects%2Fpiano-reader%2F" target="_blank" rel="noopener noreferrer">Share on Facebook</a>
+        <button type="button" class="share-btn" data-share="instagram" data-share-js hidden>Share on Instagram</button>
+        <a class="share-btn" data-share="whatsapp" href="https://wa.me/?text=Free%20Piano%20Sight-Reading%20Trainer%3A%20Treble%20%26%20Bass%20Clef%20https%3A%2F%2Fanthonysko.com%2Fprojects%2Fpiano-reader%2F" target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+        <a class="share-btn" data-share="email" href="mailto:?subject=Free%20Piano%20Sight-Reading%20Trainer%3A%20Treble%20%26%20Bass%20Clef&amp;body=Free%20Piano%20Sight-Reading%20Trainer%3A%20Treble%20%26%20Bass%20Clef%0A%0Ahttps%3A%2F%2Fanthonysko.com%2Fprojects%2Fpiano-reader%2F">Share by email</a>
+        <button type="button" class="share-btn" data-share="copy" data-share-js hidden>Copy link</button>
+        <button type="button" class="share-btn" data-share="bookmark" data-share-js hidden>&#9734; Add to favorites</button>
+      </div>
+      <p class="share-status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section class="wrap narrow">
+    <aside class="disclaimer" aria-labelledby="disclaimer-title">
+      <h2 id="disclaimer-title">Free tool &amp; disclaimer</h2>
+      <p>This tool is provided free of charge for general informational and educational purposes only. It is offered "as is", without warranty of any kind, and does not constitute professional or music-teaching advice. Note detection depends on your instrument, connection and surroundings and may make mistakes; you are solely responsible for how you use the results. To the fullest extent permitted by law, the author accepts no liability for any loss or damage arising from use of this tool. This is an independent personal initiative by Anthony Skolozdrzyk-Ardouin; it is not affiliated with, endorsed by, or representative of any current or former employer. Everything runs in your browser: microphone sound is analysed on your device and is never recorded, stored or sent, and your settings, weakest notes and best scores are saved only on your own device. Anonymous usage analytics (Google Analytics) are collected on this site.</p>
+    </aside>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <p>&copy; <span id="year">2026</span> Anthony Skolozdrzyk-Ardouin. Free tool for free use.</p>
+    <p><a href="https://anthonysko.com/">Home</a> &middot; <a href="https://anthonysko.com/#work">More free tools</a> &middot; <a href="https://anthonysko.com/blog/">Blog</a></p>
+  </div>
+</footer>
+
+<script src="tool.js"></script>
+<script src="share.js" defer></script>
+</body>
+</html>
