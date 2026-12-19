@@ -40,7 +40,6 @@ const midiOf=(d,a=0)=>12*(Math.floor(d/7)+1)+SEMI[d%7]+a;
 const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const rnd=a=>a[Math.random()*a.length|0];
-const mobile=()=>innerWidth<640||innerHeight<520; // phones, including phones held sideways
 
 const S=Object.assign({view:'piece',mode:'both',level:'1',names:'en',octave:true,accid:false,hint:true,labels:true,focus:true,lh:'auto',kbsize:'full',piece:PIECES[0]?.id},load('ct-set',{}));
 if(S.v!==2){S.v=2;S.lh='auto';if(S.view==='score'&&!load('ct-set',null))S.view='piece'} // settings saved before levels and pieces existed
@@ -175,13 +174,11 @@ function newPhrase(){
  const tks=[...new Set(sc.notes.map(n=>n.tk))].sort((a,b)=>a-b);
  sc.events=tks.map(tk=>({tk,notes:sc.notes.filter(n=>n.tk===tk),tried:false}));
  ph=Object.assign(sc,{ce:0,t0:performance.now(),start:performance.now(),first:0,line:0});
- buildLines();
- sc.events.forEach(e=>e.line=sc.lineOf[e.notes[0].bar]);
  lock=false;
  $('phraseBtns').hidden=sc.kind==='single';
  $('again').textContent=sc.kind==='piece'?'Start again':'Repeat this phrase';
  $('newP').textContent=sc.kind==='piece'?'Next piece':'New phrase';
- info();draw();drawKb();
+ info();drawKb();layout();draw();
 }
 function info(){
  const e=$('pieceInfo');
@@ -196,7 +193,7 @@ const staffY=c=>c==='treble'||!grand()?126:266;
 const hdrW=first=>52+Math.abs(ph.sig)*11+8+(first&&ph.ts?30:0);
 function buildLines(){
  ph.barW=[];ph.barOn=[];ph.lineOf=[];
- if(ph.kind==='single'){ph.lines=[{b0:0,b1:0}];ph.lineOf[0]=0;return}
+ if(ph.kind==='single'){ph.lines=[{b0:0,b1:0}];ph.vis=1;ph.lineOf[0]=0;return}
  const BL=ph.BL,items=ph.notes.concat(ph.rests);
  for(let b=0;b<ph.nb;b++){
   const ons=[...new Set(items.filter(n=>n.bar===b).map(n=>n.tk-b*BL))].sort((a,c)=>a-c);if(!ons.length)ons.push(0);
@@ -204,33 +201,72 @@ function buildLines(){
   ons.forEach((o,i)=>{if(acc.has(o))w+=14;xs.set(o,w+10);const gap=(i+1<ons.length?ons[i+1]:BL)-o;w+=22+24*Math.sqrt(gap/TQ)});
   ph.barW[b]=w+6;ph.barOn[b]=xs;
  }
- const budget=mobile()?560:1120,maxB=mobile()?2:4;ph.lines=[];let cur=null;
- for(let b=0;b<ph.nb;b++){
-  if(!cur||cur.n>=maxB||cur.w+ph.barW[b]>budget){cur={b0:b,n:0,w:hdrW(!ph.lines.length)};ph.lines.push(cur)}
-  cur.n++;cur.w+=ph.barW[b];cur.b1=b;ph.lineOf[b]=ph.lines.length-1;
- }
+ fitLines();
 }
-let geo={};
-function lineGeo(){
- if(ph.kind==='single')return geo={W:420,hdr:52,x:()=>240,bars:[]};
- const Ln=ph.lines[ph.line],first=ph.line===0,hdr=hdrW(first),budget=mobile()?560:1120;
+// Show as much music as possible: try many line widths and numbers of lines, and keep the one that shows 8 bars at the
+// largest size. More than 8 bars only while the notes stay large; fewer only when 8 would be too small to read.
+const GOAL=8,MIN_SCALE=.42,BIG_SCALE=.75;
+function split(budget){
+ const lines=[];let cur=null;
+ for(let b=0;b<ph.nb;b++){
+  if(!cur||cur.w+ph.barW[b]>budget){cur={b0:b,w:2*X0+hdrW(!lines.length)};lines.push(cur)}
+  cur.w+=ph.barW[b];cur.b1=b;
+ }
+ return lines;
+}
+function fitLines(){
+ const r=$('staff').getBoundingClientRect(),w=r.width||800,h=r.height||300,{y0,y1}=extent(),goal=Math.min(GOAL,ph.nb),opts=[];
+ for(let B=360;B<=3600;B+=40){
+  const lines=split(B),W=Math.max(...lines.map(l=>l.w)),n=lines.length;
+  for(let k=1;k<=n;k++){
+   let bars=ph.nb;for(let i=0;i+k<=n;i++)if(k<n&&i+k<n)bars=Math.min(bars,lines[i+k-1].b1-lines[i].b0+1);
+   opts.push({lines,W,k,bars,s:Math.min(w/W,h/(k*(y1-y0)),1.3)});
+  }
+  if(n===1)break;
+ }
+ const best=(l,f)=>l.reduce((a,o)=>f(o)>f(a)?o:a),floor=Math.min(MIN_SCALE,Math.max(...opts.map(o=>o.s))*.95);
+ const ok=opts.filter(o=>o.s>=floor),most=Math.max(...ok.map(o=>Math.min(o.bars,goal))),big=ok.filter(o=>o.bars>=most&&o.s>=BIG_SCALE);
+ const o=big.length?best(big,o=>o.bars*10+o.s):best(ok.filter(o=>o.bars>=most),o=>o.s);
+ ph.lines=o.lines;ph.W=o.W;ph.vis=o.k;ph.size=[Math.round(r.width),Math.round(r.height)];
+ ph.lines.forEach((l,i)=>{for(let b=l.b0;b<=l.b1;b++)ph.lineOf[b]=i});
+}
+// (re)build the lines for the space available, staying on the current note
+function layout(){
+ buildLines();ph.events.forEach(e=>e.line=ph.lineOf[e.notes[0].bar]);
+ ph.line=ph.events[Math.min(ph.ce,ph.events.length-1)].line;ph.top=0;
+}
+// first line shown: moves on when the last line shown is reached, so with several lines the next one is in view
+function topLine(){
+ const n=ph.lines.length;
+ if(ph.line<ph.top||ph.line>=ph.top+ph.vis-1)ph.top=ph.line;
+ return ph.top=Math.max(0,Math.min(ph.top,n-ph.vis));
+}
+function extent(){
+ const g=grand(),single=ph.kind==='single',top=staffY(g?'treble':hands()[0])-4*SP,bot=staffY(g?'bass':hands()[0]),ys=ph.notes.map(n=>yOf(n.clef,n.d));
+ return {top,bot,y0:single?(g?0:50):Math.min(top-34,...ys.map(y=>y-SP*4.2)),y1:single?(g?340:210):Math.max(bot+34,...ys.map(y=>y+SP*4.2))};
+}
+function lineGeo(li){
+ if(ph.kind==='single')return {W:420,x:()=>240,bars:[]};
+ const Ln=ph.lines[li],hdr=hdrW(li===0);
  let sum=0;for(let b=Ln.b0;b<=Ln.b1;b++)sum+=ph.barW[b];
- const room=budget-2*X0-hdr,f=sum<room&&room/sum<1.7?room/sum:1;
+ const room=ph.W-2*X0-hdr,f=room/sum<1.7?room/sum:1;
  const bars=[];let x=X0+hdr;
  for(let b=Ln.b0;b<=Ln.b1;b++){bars.push({b,x0:x,x1:x+ph.barW[b]*f,f});x+=ph.barW[b]*f}
- const W=Math.max(budget,x+X0);
- return geo={W,hdr,bars,end:x,x:tk=>{const b=Math.floor(tk/ph.BL),g=bars.find(z=>z.b===b);return g?g.x0+(ph.barOn[b].get(tk-b*ph.BL)??0)*g.f:-99}};
+ return {W:ph.W,bars,end:x,x:tk=>{const b=Math.floor(tk/ph.BL),g=bars.find(z=>z.b===b);return g?g.x0+(ph.barOn[b].get(tk-b*ph.BL)??0)*g.f:-99}};
 }
 
 // ---------- drawing ----------
 function draw(ghost){
- const g=grand(),{W,x,bars,end}=lineGeo(),svg=$('staff'),single=ph.kind==='single';
- const top=staffY(g?'treble':hands()[0])-4*SP,bot=staffY(g?'bass':hands()[0]),xe=single?W-X0:end;
- const ys=ph.notes.map(n=>yOf(n.clef,n.d)),y0=single?(g?0:50):Math.min(top-34,...ys.map(y=>y-SP*4.2)),y1=single?(g?340:210):Math.max(bot+34,...ys.map(y=>y+SP*4.2));
- svg.setAttribute('viewBox',`0 ${y0} ${W} ${y1-y0}`);
+ const svg=$('staff'),t=topLine(),{y0,y1}=extent(),H=y1-y0;let h='',W=0;
+ for(let i=0;i<ph.vis;i++){h+=`<g transform="translate(0 ${i*H})">${drawLine(t+i,ghost)}</g>`;W=lineGeo(t+i).W}
+ svg.setAttribute('viewBox',`0 ${y0} ${W} ${H*ph.vis}`);
+ svg.innerHTML=h;fit();lineNav();
+}
+function drawLine(li,ghost){
+ const g=grand(),geo=lineGeo(li),{W,x,bars,end}=geo,single=ph.kind==='single',{top,bot,y0,y1}=extent(),xe=single?W-X0:end;
  let h='';
  const ev=ph.events[ph.ce];
- if(!single&&ev&&ev.line===ph.line){const cx=x(ev.tk);h+=`<rect class="cur${ev.tried?' bad':''}" x="${cx-15}" y="${y0+4}" width="30" height="${y1-y0-8}" rx="8"/>`}
+ if(!single&&ev&&ev.line===li){const cx=x(ev.tk);h+=`<rect class="cur${ev.tried?' bad':''}" x="${cx-15}" y="${y0+4}" width="30" height="${y1-y0-8}" rx="8"/>`}
  for(const c of hands()){
   const b=staffY(c);
   for(let i=0;i<5;i++)h+=`<line class="l" x1="${X0}" x2="${xe}" y1="${b-i*SP}" y2="${b-i*SP}"/>`;
@@ -239,16 +275,16 @@ function draw(ghost){
   let tx=X0+54;
   const ks=ph.sig>0?[38,35,39,36,33,37,34]:[34,37,33,36,32,35,31];
   for(let i=0;i<Math.abs(ph.sig);i++){h+=accG(tx+4,yOf(c,ks[i]-(c==='bass'?14:0)),Math.sign(ph.sig));tx+=11}
-  if(ph.line===0&&ph.ts){tx+=8;h+=`<text class="ts" x="${tx+4}" y="${b-3*SP}" dominant-baseline="central" text-anchor="middle">${ph.ts[0]}</text><text class="ts" x="${tx+4}" y="${b-SP}" dominant-baseline="central" text-anchor="middle">${ph.ts[1]}</text>`}
+  if(li===0&&ph.ts){tx+=8;h+=`<text class="ts" x="${tx+4}" y="${b-3*SP}" dominant-baseline="central" text-anchor="middle">${ph.ts[0]}</text><text class="ts" x="${tx+4}" y="${b-SP}" dominant-baseline="central" text-anchor="middle">${ph.ts[1]}</text>`}
   bars.forEach(z=>{h+=`<line class="l" x1="${z.x1}" x2="${z.x1}" y1="${b-4*SP}" y2="${b}"/>`;if(z.b===ph.nb-1)h+=`<rect x="${z.x1-5}" y="${b-4*SP}" width="4" height="${4*SP}" style="fill:var(--ink)"/>`});
  }
  if(g){h+=`<line class="l" x1="${X0}" x2="${X0}" y1="${top}" y2="${bot}"/>`;if(single)h+=`<line class="l" x1="${W-X0}" x2="${W-X0}" y1="${top}" y2="${bot}"/>`;else bars.forEach(z=>h+=`<line class="l" x1="${z.x1}" x2="${z.x1}" y1="${top}" y2="${bot}"/>`)}
- const inLine=n=>single||ph.lineOf[n.bar]===ph.line;
+ const inLine=n=>single||ph.lineOf[n.bar]===li;
  const groups={};ph.notes.filter(inLine).forEach(n=>{(groups[n.clef+':'+n.tk]??=[]).push(n)});
  Object.values(groups).forEach(gr=>h+=chord(gr,x(gr[0].tk)));
  ph.rests.filter(inLine).forEach(r=>h+=restG(r,r.dur>=ph.BL?(geo.bars.find(z=>z.b===r.bar).x0+geo.bars.find(z=>z.b===r.bar).x1)/2:x(r.tk)));
  if(ghost)h+=chord([ghost],x(0)+36,'ghost');
- svg.innerHTML=h;fit();lineNav();
+ return h;
 }
 const yOf=(c,d)=>staffY(c)-(d-REF[c])*SP/2;
 function chord(ns,x,cls){
@@ -285,9 +321,9 @@ function accG(x,y,a){const u=SP;
 function fit(){document.querySelectorAll('#staff text[data-top]').forEach(t=>{const b=t.getBBox();if(!b.height)return;t.setAttribute('font-size',parseFloat(t.getAttribute('font-size'))*(+t.dataset.h/b.height));const b2=t.getBBox();t.setAttribute('y',+t.getAttribute('y')+(+t.dataset.top-b2.y))})}
 document.fonts?.ready.then(()=>ph&&draw());
 function lineNav(){
- const n=ph.lines.length,L=ph.lines[ph.line];
+ const n=ph.lines.length,a=ph.lines[ph.top],z=ph.lines[ph.top+ph.vis-1];
  $('lineNav').hidden=n<2;
- $('lineTxt').textContent=`Bars ${L.b0+1}–${L.b1+1} of ${ph.nb}`;
+ $('lineTxt').textContent=`Bars ${a.b0+1}–${z.b1+1} of ${ph.nb}`;
  $('prevL').disabled=ph.line===0;$('nextL').disabled=ph.line===n-1;
 }
 function goLine(i){
@@ -297,7 +333,8 @@ function goLine(i){
  ph.t0=performance.now();lock=false;msg('');draw();
  if(ph.events[ph.ce])follow(ph.events[ph.ce].notes.map(n=>n.midi),true);
 }
-let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ph||ph.kind==='single')return;const ln=ph.lineOf[ph.events[Math.min(ph.ce,ph.events.length-1)].notes[0].bar];buildLines();ph.events.forEach(e=>e.line=ph.lineOf[e.notes[0].bar]);ph.line=ph.ce<ph.events.length?ph.events[ph.ce].line:ph.lines.length-1;draw()},200)});
+// rotating the device, resizing the window or closing the phone menu changes the room for the music
+let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!ph||ph.kind==='single')return;const r=$('staff').getBoundingClientRect();if(Math.round(r.width)===ph.size[0]&&Math.round(r.height)===ph.size[1])return;const all=ph.ce>=ph.events.length;layout();draw();if(!all)follow(ph.events[ph.ce].notes.map(n=>n.midi))},150)}).observe($('staff'));
 
 // ---------- keyboard ----------
 function drawKb(){
