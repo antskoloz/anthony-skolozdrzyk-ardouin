@@ -56,7 +56,7 @@
     { "@type": "Question", "name": "Does a score of 100 mean I have a native accent?", "acceptedAnswer": { "@type": "Answer", "text": "No. It means a speech recogniser trained on native speakers understood every word. That correlates with a good accent but is not the same thing: the recogniser also guesses from context, so it can forgive a sound. Sentences with word pairs such as poisson and poison, Kirche and Kirsche, pero and perro, or ship and sheep make it stricter." } },
     { "@type": "Question", "name": "Which accents are used as the reference?", "acceptedAnswer": { "@type": "Answer", "text": "The standard ones: Parisian French, standard High German (Hochdeutsch), General American English and Castilian Spanish from Spain." } },
     { "@type": "Question", "name": "Which browsers work?", "acceptedAnswer": { "@type": "Answer", "text": "Chrome and Edge on a computer or Android phone, and Safari on iPhone, iPad and Mac. Firefox has no speech recognition, so you can listen to the sentences there but not be scored." } },
-    { "@type": "Question", "name": "Is my voice recorded or sent anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "This site never receives, records or stores your voice. The speech recognition is done by your browser: Chrome and Edge send the audio to Google's or Microsoft's speech service to turn it into text, and Safari may send it to Apple. Your best scores and weakest sounds are saved only on your own device." } }
+    { "@type": "Question", "name": "Is my voice recorded or sent anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "Your reading is recorded only in this page's memory, so you can play it back next to the native voice, and it is thrown away when you go to the next sentence or try again. This site never receives, saves or uploads your voice. The speech recognition is done by your browser: Chrome and Edge send the audio to Google's or Microsoft's speech service to turn it into text, and Safari may send it to Apple. Your best scores and weakest sounds are saved only on your own device." } }
   ]
 }
 </script>
@@ -106,6 +106,17 @@
    <p id="live" aria-live="polite"></p>
    <div id="result" hidden>
     <div class="score-row"><span class="score-big" id="score">0</span><span class="score-of">/ 100</span><span id="bandTxt"></span></div>
+    <div id="compare">
+     <p class="cmp-title">You vs native</p>
+     <div class="cmp-btns">
+      <button type="button" class="tb lt" id="natBtn">&#9654; Native</button>
+      <button type="button" class="tb lt" id="youBtn" disabled>&#9654; You</button>
+      <button type="button" class="tb main" id="cmpBtn" disabled>&#9654; Compare</button>
+      <button type="button" class="tb lt" id="recBtn" aria-pressed="false" hidden>&#127897; Record myself</button>
+     </div>
+     <canvas id="wave" aria-hidden="true" hidden></canvas>
+     <p class="note" id="recNote" aria-live="polite"></p>
+    </div>
     <div id="tips"></div>
    </div>
    <div id="actions">
@@ -118,13 +129,13 @@
 </div>
 
 <div class="info">
- <p class="info-lead">Free for everyone to use, no sign-up. Your best scores and weakest sounds are saved only on this device. This site never receives or records your voice; the speech recognition is done by your browser (in Chrome and Edge the audio goes to Google's or Microsoft's speech service, in Safari it may go to Apple).</p>
+ <p class="info-lead">Free for everyone to use, no sign-up. Your best scores and weakest sounds are saved only on this device. Your reading is recorded only in this page's memory so you can play it back, and is thrown away when you move on; this site never receives, saves or uploads your voice. The speech recognition is done by your browser (in Chrome and Edge the audio goes to Google's or Microsoft's speech service, in Safari it may go to Apple).</p>
  <section id="practise" class="info-sec">
   <h2>How to practise</h2>
   <ol class="steps">
    <li><strong>Listen first.</strong> Press <em>Listen</em>, or <em>Slowly</em>, and tap the underlined words: they carry the accent point this sentence drills.</li>
    <li><strong>Read it aloud.</strong> Tap the microphone and read the whole sentence at a natural pace, in a quiet room, phone or laptop about 30 cm from your mouth.</li>
-   <li><strong>Fix the red words.</strong> Each red word shows what the recogniser heard instead, its pronunciation in IPA and how to make the sound. Say the word alone a few times, then press <em>Try again</em>.</li>
+   <li><strong>Fix the red words.</strong> Each red word shows what the recogniser heard instead, its pronunciation in IPA and how to make the sound. Press <em>Compare</em> to hear the native voice and then your own reading, say the word alone a few times, then press <em>Try again</em>.</li>
    <li><strong>Drill your weak sounds.</strong> Pick one accent point in the menu, or press <em>Practise my weakest</em> to get sentences on the sound you miss most.</li>
   </ol>
   <p class="muted">Aim for 90 or more before moving on. Then read the same sentence faster: a good accent holds at normal speed.</p>
@@ -136,6 +147,7 @@
   <p><strong>The score.</strong> Your browser's speech recogniser writes down what it heard and offers up to five guesses. Each guess is lined up with the sentence word by word; the guess that matches most words is kept. A word is green when the recogniser wrote it, red otherwise. Extra words, like a hesitation, cost nothing.</p>
   <div class="formula">score = 100 × (green words, accent-point words counted twice) ÷ (all words, accent-point words counted twice)</div>
   <p><strong>The tips.</strong> A red word gets the tip written for it in this sentence; otherwise a tip chosen from its spelling (for example a German "ch" after a, o, u gives the ach-sound tip); otherwise the advice to listen, say it slowly, then at normal speed.</p>
+  <p><strong>Hearing yourself.</strong> While you read, the page also records you, in its memory only. After the score, <em>Compare</em> plays the native voice and then your recording, and the bars show the shape of your reading (pauses, swallowed words). On many phones the microphone can't record and recognise at the same time; the page then notices the silent recording and gives you a <em>Record myself</em> button to read once more just to hear yourself (that take is not scored).</p>
   <p><strong>Limits:</strong> the score tells you whether a speech recogniser trained on native speakers understood each word, not how native you sound. Recognisers also guess from context, so they can forgive a sound in a sentence that makes sense. Treat 100 as "clearly understood", and use the Listen button to compare the sound itself.</p>
  </section>
  <section id="faq" class="info-sec faq">
@@ -158,12 +170,12 @@
   </details>
   <details>
    <summary>Is my voice recorded or sent anywhere?</summary>
-   <p>This site never receives, records or stores your voice. The speech recognition is done by your browser: Chrome and Edge send the audio to Google's or Microsoft's speech service to turn it into text, and Safari may send it to Apple. Your best scores and weakest sounds are saved only on your own device.</p>
+   <p>Your reading is recorded only in this page's memory, so you can play it back next to the native voice, and it is thrown away when you go to the next sentence or try again. This site never receives, saves or uploads your voice. The speech recognition is done by your browser: Chrome and Edge send the audio to Google's or Microsoft's speech service to turn it into text, and Safari may send it to Apple. Your best scores and weakest sounds are saved only on your own device.</p>
   </details>
  </section>
  <aside class="disclaimer" aria-labelledby="disclaimer-title">
   <h2 id="disclaimer-title">Free tool &amp; disclaimer</h2>
-  <p>This tool is provided free of charge for general informational and educational purposes only. It is offered "as is", without warranty of any kind, and does not constitute professional or language-teaching advice. Scores come from your browser's speech recognition, depend on your device, microphone and surroundings, and may be wrong; you are solely responsible for how you use the results. To the fullest extent permitted by law, the author accepts no liability for any loss or damage arising from use of this tool. This is an independent personal initiative by Anthony Skolozdrzyk-Ardouin; it is not affiliated with, endorsed by, or representative of any current or former employer. This site never receives, records or stores your voice; speech recognition is provided by your browser, which may send the audio to its vendor's speech service (Google, Microsoft or Apple) under that vendor's terms. Your best scores and weakest sounds are saved only on your own device. Anonymous usage analytics (Google Analytics) are collected on this site.</p>
+  <p>This tool is provided free of charge for general informational and educational purposes only. It is offered "as is", without warranty of any kind, and does not constitute professional or language-teaching advice. Scores come from your browser's speech recognition, depend on your device, microphone and surroundings, and may be wrong; you are solely responsible for how you use the results. To the fullest extent permitted by law, the author accepts no liability for any loss or damage arising from use of this tool. This is an independent personal initiative by Anthony Skolozdrzyk-Ardouin; it is not affiliated with, endorsed by, or representative of any current or former employer. Your reading is recorded only in the page's memory for playback and is discarded when you move on; this site never receives, saves or uploads your voice. Speech recognition is provided by your browser, which may send the audio to its vendor's speech service (Google, Microsoft or Apple) under that vendor's terms. Your best scores and weakest sounds are saved only on your own device. Anonymous usage analytics (Google Analytics) are collected on this site.</p>
  </aside>
  <footer class="info-foot">
   <p>&copy; <span id="year">2026</span> Anthony Skolozdrzyk-Ardouin. Free tool for free use.</p>

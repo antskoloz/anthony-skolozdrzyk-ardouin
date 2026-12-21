@@ -46,12 +46,146 @@
   }
   if (synth) { pickVoice(); synth.addEventListener ? synth.addEventListener('voiceschanged', pickVoice) : (synth.onvoiceschanged = pickVoice); }
 
-  function speak(text, rate) {
-    if (!synth || !voice || listening) return;
+  function speak(text, rate, onend) {
+    if (!synth || !voice || listening || media.rec) return;
     synth.cancel();
+    stopPlayback();
     var u = new SpeechSynthesisUtterance(text);
     u.voice = voice; u.lang = voice.lang; u.rate = rate || 0.95;
+    if (onend) { var done = false; u.onend = u.onerror = function () { if (!done) { done = true; onend(); } }; }
     synth.speak(u);
+  }
+
+  // ---- hear yourself (ADR-016): the reading is recorded in page memory only, never saved or sent ----
+  var canRecord = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  var media = { stream: null, rec: null, chunks: [], url: null, peaks: null, audio: null, timer: null, gen: 0 };
+
+  function startRecording() {
+    if (!canRecord || media.rec) return Promise.resolve(false);
+    var gen = media.gen;
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+      if (gen !== media.gen || media.rec) { stream.getTracks().forEach(function (t) { t.stop(); }); return false; } // moved on meanwhile
+      media.stream = stream; media.chunks = [];
+      var r = new MediaRecorder(stream);
+      r.ondataavailable = function (e) { if (e.data && e.data.size) media.chunks.push(e.data); };
+      r.start();
+      media.rec = r;
+      return true;
+    }).catch(function () { return false; });
+  }
+
+  function stopRecording() {
+    clearTimeout(media.timer);
+    var r = media.rec;
+    if (!r) return Promise.resolve(null);
+    return new Promise(function (resolve) {
+      var finish = function () {
+        if (media.stream) media.stream.getTracks().forEach(function (t) { t.stop(); });
+        media.stream = null; media.rec = null;
+        resolve(media.chunks.length ? new Blob(media.chunks, { type: r.mimeType || 'audio/webm' }) : null);
+      };
+      r.onstop = finish;
+      try { if (r.state !== 'inactive') r.stop(); else finish(); } catch (e) { finish(); }
+    });
+  }
+
+  // Peak level and ~120 bar heights of the take; a peak under 1 % of full scale means the microphone was not really recorded.
+  function analyse(blob) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !blob.arrayBuffer) return Promise.resolve({ peak: 1, peaks: null });
+    var ac = new AC();
+    return blob.arrayBuffer().then(function (buf) {
+      return new Promise(function (res, rej) { var p = ac.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
+    }).then(function (audio) {
+      var data = audio.getChannelData(0), n = 120, step = Math.max(1, Math.floor(data.length / n)), peaks = [], peak = 0;
+      for (var i = 0; i < n; i++) {
+        var m = 0;
+        for (var j = i * step; j < Math.min(data.length, (i + 1) * step); j++) { var v = Math.abs(data[j]); if (v > m) m = v; }
+        peaks.push(m); if (m > peak) peak = m;
+      }
+      return { peak: peak, peaks: peaks };
+    }).catch(function () { return { peak: 1, peaks: null }; }).then(function (r) { if (ac.close) ac.close(); return r; });
+  }
+
+  function clearRecording() {
+    media.gen++; // takes still being analysed belong to an older sentence or reading and are dropped
+    stopPlayback();
+    if (media.rec) { media.rec.onstop = null; try { media.rec.stop(); } catch (e) { /* already stopped */ } if (media.stream) media.stream.getTracks().forEach(function (t) { t.stop(); }); media.rec = null; media.stream = null; }
+    clearTimeout(media.timer);
+    if (media.url) URL.revokeObjectURL(media.url);
+    media.url = null; media.peaks = null;
+    $('youBtn').disabled = true; $('cmpBtn').disabled = true;
+    $('wave').hidden = true;
+    $('recBtn').textContent = '\ud83c\udf99 Record myself';
+    $('recBtn').setAttribute('aria-pressed', 'false');
+  }
+
+  function stopPlayback() { if (media.audio) { media.audio.pause(); media.audio = null; } }
+  function playYou() {
+    if (!media.url) return;
+    stopPlayback();
+    if (synth) synth.cancel();
+    media.audio = new Audio(media.url);
+    media.audio.play().catch(function () { /* playback blocked: the visitor can tap again */ });
+  }
+
+  function switchToSeparate() {
+    set.rec = 'separate'; save('at-set', set);
+    renderCompare();
+    note('On this device the microphone can\u2019t record while it recognises speech. Tap \u201cRecord myself\u201d and read the sentence again to hear yourself (this take is not scored).');
+  }
+  function note(t) { $('recNote').textContent = t || ''; }
+
+  // A finished take: keep it for playback, or detect that this device records silence while recognising.
+  function handleTake(blob, scored) {
+    var gen = media.gen;
+    if (!blob) { if (scored) switchToSeparate(); return; }
+    analyse(blob).then(function (a) {
+      if (gen !== media.gen) return;
+      if (a.peak < 0.01) {
+        if (scored) switchToSeparate();
+        else note('The recording was silent. Check that the microphone is allowed and not used by another app.');
+        return;
+      }
+      if (media.url) URL.revokeObjectURL(media.url);
+      media.url = URL.createObjectURL(blob); media.peaks = a.peaks;
+      $('youBtn').disabled = false; $('cmpBtn').disabled = !voice;
+      drawWave();
+      note(voice ? 'Press Compare: the native voice, then you. Listen for the red words.' : 'Press You to hear yourself.');
+    });
+  }
+
+  function drawWave() {
+    var c = $('wave'), p = media.peaks;
+    if (!p) { c.hidden = true; return; }
+    c.hidden = false;
+    var dpr = window.devicePixelRatio || 1, w = c.clientWidth || 300, h = 56;
+    c.width = w * dpr; c.height = h * dpr;
+    var g = c.getContext('2d'); g.scale(dpr, dpr); g.clearRect(0, 0, w, h);
+    var max = Math.max.apply(null, p) || 1, bw = w / p.length;
+    g.fillStyle = getComputedStyle(c).color;
+    p.forEach(function (v, i) { var bh = Math.max(2, (v / max) * (h - 4)); g.fillRect(i * bw + bw * 0.15, (h - bh) / 2, bw * 0.7, bh); });
+  }
+
+  function renderCompare() {
+    var sep = set.rec === 'separate' && canRecord;
+    $('recBtn').hidden = !sep;
+    $('natBtn').hidden = !voice;
+    $('cmpBtn').hidden = !voice;
+    if (!canRecord) note('This browser can\u2019t record the microphone' + (voice ? ', but you can still listen to the native voice.' : '.'));
+  }
+
+  function toggleSeparateRecording() {
+    var b = $('recBtn');
+    if (media.rec) { stopRecording().then(function (blob) { b.textContent = '\ud83c\udf99 Record myself'; b.setAttribute('aria-pressed', 'false'); handleTake(blob, false); }); return; }
+    if (synth) synth.cancel();
+    stopPlayback();
+    startRecording().then(function (ok) {
+      if (!ok) { note('The microphone could not be opened for recording.'); return; }
+      b.textContent = '\u25a0 Stop recording'; b.setAttribute('aria-pressed', 'true');
+      note('Recording\u2026 read the sentence, then tap Stop.');
+      media.timer = setTimeout(function () { if (media.rec) toggleSeparateRecording(); }, 15000);
+    });
   }
 
   // ---- controls ----
@@ -102,6 +236,8 @@
     });
     $('result').hidden = true;
     $('againBtn').hidden = true;
+    clearRecording();
+    note('');
     $('live').textContent = '';
     $('live').className = '';
     $('best').textContent = best[cur.id] != null ? best[cur.id] : '\u2013';
@@ -124,7 +260,12 @@
   function startListening() {
     if (!Rec || listening) return;
     if (synth) synth.cancel();
+    clearRecording();
     var finals = null, interim = '', failed = false;
+    // Record the same reading for playback (ADR-016), unless this device can't do both at once.
+    var withRec = canRecord && set.rec !== 'separate';
+    var recP = withRec ? startRecording() : Promise.resolve(false);
+    var gen = media.gen;
     rec = new Rec();
     rec.lang = L().locale;
     rec.interimResults = true;
@@ -159,6 +300,11 @@
         'language-not-supported': 'This browser cannot recognise ' + L().label + '.'
       }[e.error];
       if (e.error === 'aborted') return;
+      if (e.error === 'audio-capture' && withRec) {
+        // The recording took the microphone away from the recogniser: record separately on this device from now on.
+        set.rec = 'separate'; save('at-set', set);
+        msg = 'This device can\u2019t record and recognise at the same time. Tap the microphone again; after the score you can record yourself separately.';
+      }
       $('live').className = 'err';
       $('live').textContent = msg || ('Speech recognition stopped (' + e.error + '). Try again.');
     };
@@ -166,11 +312,20 @@
       setListening(false);
       rec = null;
       if (!finals && interim) finals = [interim]; // Safari sometimes ends without a final result
-      if (finals) showResult(finals);
-      else if (!failed) { $('live').className = 'err'; $('live').textContent = 'Nothing was heard. Tap the microphone and read the sentence aloud.'; }
+      if (finals) {
+        showResult(finals);
+        if (withRec) recP.then(function (ok) {
+          if (gen !== media.gen) return;
+          if (!ok) { switchToSeparate(); return; } // the microphone was busy: record separately on this device
+          stopRecording().then(function (blob) { handleTake(blob, true); });
+        });
+      } else {
+        recP.then(function () { clearRecording(); });
+        if (!failed) { $('live').className = 'err'; $('live').textContent = 'Nothing was heard. Tap the microphone and read the sentence aloud.'; }
+      }
     };
     try { rec.start(); setListening(true); track('at_start', { language: set.lang }); }
-    catch (err) { setListening(false); $('live').className = 'err'; $('live').textContent = 'Could not start the microphone: ' + (err && err.name || err); }
+    catch (err) { recP.then(function () { clearRecording(); }); setListening(false); $('live').className = 'err'; $('live').textContent = 'Could not start the microphone: ' + (err && err.name || err); }
   }
 
   function stopListening() { if (rec) rec.stop(); }
@@ -213,6 +368,7 @@
     }
     $('result').hidden = false;
     $('againBtn').hidden = false;
+    renderCompare();
 
     // progress
     if (best[cur.id] == null || r.score > best[cur.id]) { best[cur.id] = r.score; save('at-best', best); }
@@ -298,6 +454,7 @@
   $('progClose').addEventListener('click', function () { $('progDlg').close(); });
   $('resetBtn').addEventListener('click', function () {
     best = {}; feat = {}; save('at-best', best); save('at-feat', feat);
+    delete set.rec; save('at-set', set); // also retry recording during the scored reading
     $('best').textContent = '\u2013'; showProgress();
   });
   $('shareBtn').addEventListener('click', function () { closeMenu(); $('shareDlg').showModal(); });
@@ -310,6 +467,11 @@
   $('slowBtn').addEventListener('click', function () { speak(cur.text, 0.7); });
   $('sentence').addEventListener('click', function (e) { var w = e.target.closest('.w'); if (w) speak(speakable(w.dataset.word), 0.8); });
   $('sentence').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('w')) { e.preventDefault(); speak(speakable(e.target.dataset.word), 0.8); } });
+  $('natBtn').addEventListener('click', function () { speak(cur.text, 0.95); });
+  $('youBtn').addEventListener('click', playYou);
+  $('cmpBtn').addEventListener('click', function () { speak(cur.text, 0.95, function () { setTimeout(playYou, 350); }); });
+  $('recBtn').addEventListener('click', toggleSeparateRecording);
+  window.addEventListener('resize', function () { if (media.peaks) drawWave(); });
   $('tips').addEventListener('click', function (e) { var b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say, 0.75); });
 
   var head = $('head');
@@ -318,7 +480,7 @@
     var open = head.classList.toggle('open');
     this.setAttribute('aria-expanded', String(open));
   });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) { stopListening(); if (synth) synth.cancel(); } });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { stopListening(); if (synth) synth.cancel(); stopPlayback(); if (media.rec && !listening) toggleSeparateRecording(); } });
 
   // ---- start ----
   $('year').textContent = new Date().getFullYear();

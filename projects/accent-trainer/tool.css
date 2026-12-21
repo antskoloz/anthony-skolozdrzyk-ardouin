@@ -62,6 +62,12 @@ button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visib
 .score-big.great { color: var(--ok); } .score-big.good { color: #6aa84f; } .score-big.some { color: #d98a00; } .score-big.low { color: var(--no); }
 .score-of { color: var(--soft); font-weight: 700; }
 #bandTxt { width: 100%; font-weight: 600; }
+#compare { margin: 16px auto 0; max-width: 640px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.cmp-title { margin: 0 0 8px; font-weight: 700; font-size: 15px; }
+.cmp-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+#recBtn[aria-pressed="true"] { color: #fff; background: var(--no); border-color: var(--no); }
+#wave { display: block; width: 100%; height: 56px; margin-top: 10px; color: var(--soft); }
+#recNote { margin-top: 8px; }
 #tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 14px; text-align: left; }
 .tip { border: 1px solid var(--line); border-left: 4px solid var(--no); border-radius: 12px; padding: 12px 14px; }
 .tip h3 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
