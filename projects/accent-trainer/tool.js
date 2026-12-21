@@ -1,0 +1,329 @@
+// Accent trainer (ADR-015, specs/free-tools.md "Side project — Accent Trainer").
+// Shows a sentence, listens through the browser's speech recognition, scores it with score.js,
+// explains red words with sentences.js tips and rules.js, and keeps progress on this device only.
+(function () {
+  'use strict';
+  var S = window.AccentScore, R = window.AccentRules, D = window.AccentData;
+  var $ = function (id) { return document.getElementById(id); };
+  var LANGS = ['fr', 'de', 'en', 'es'];
+  var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var synth = window.speechSynthesis;
+
+  // ---- on-device storage (at-set, at-best, at-feat; never sent anywhere) ----
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' ? v : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode: keep in memory */ } }
+  var set = load('at-set', {});
+  var best = load('at-best', {});
+  var feat = load('at-feat', {});
+  if (LANGS.indexOf(set.lang) < 0) set.lang = guessLang();
+  if (!set.feat) set.feat = 'all';
+
+  function guessLang() {
+    var l = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    // Practise a language other than your own by default: French speakers get English, others get French.
+    return l === 'fr' ? 'en' : 'fr';
+  }
+
+  var cur = null;          // current sentence
+  var seen = {};           // ids shown per pool, so a sentence does not repeat until the pool is used up
+  var listening = false, rec = null;
+  var tried = 0;
+
+  function L() { return D[set.lang]; }
+  function track(name, params) { if (typeof window.gtag === 'function') window.gtag('event', name, params); }
+
+  // ---- voices (built-in text-to-speech for the exact reference locale) ----
+  var voice = null;
+  function pickVoice() {
+    if (!synth) return;
+    var want = L().locale.toLowerCase();
+    var vs = synth.getVoices().filter(function (v) { return (v.lang || '').replace('_', '-').toLowerCase() === want; });
+    // Prefer a local voice; Google/Microsoft "online" voices are fine too.
+    vs.sort(function (a, b) { return (b.localService ? 1 : 0) - (a.localService ? 1 : 0); });
+    voice = vs[0] || null;
+    $('listenRow').hidden = !voice;
+    $('tapHint').textContent = voice ? 'Tap a word to hear it. Underlined words carry this sentence\u2019s accent point.' : 'Underlined words carry this sentence\u2019s accent point. (No ' + L().label + ' voice on this device, so Listen is hidden.)';
+  }
+  if (synth) { pickVoice(); synth.addEventListener ? synth.addEventListener('voiceschanged', pickVoice) : (synth.onvoiceschanged = pickVoice); }
+
+  function speak(text, rate) {
+    if (!synth || !voice || listening) return;
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.voice = voice; u.lang = voice.lang; u.rate = rate || 0.95;
+    synth.speak(u);
+  }
+
+  // ---- controls ----
+  function renderControls() {
+    document.querySelectorAll('#langs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === set.lang)); });
+    var sel = $('featSel');
+    sel.innerHTML = '';
+    var opt = document.createElement('option'); opt.value = 'all'; opt.textContent = 'All accent points'; sel.appendChild(opt);
+    Object.keys(L().features).forEach(function (k) {
+      var o = document.createElement('option'); o.value = k; o.textContent = L().features[k].name; sel.appendChild(o);
+    });
+    if (set.feat !== 'all' && !L().features[set.feat]) set.feat = 'all';
+    sel.value = set.feat;
+    $('accentName').textContent = L().accent;
+    $('menuSum').textContent = L().name + ' \u00b7 ' + (set.feat === 'all' ? 'All accent points' : L().features[set.feat].name);
+  }
+
+  function pool() {
+    var all = D.sentences(set.lang);
+    return set.feat === 'all' ? all : all.filter(function (s) { return s.features.indexOf(set.feat) >= 0; });
+  }
+
+  function nextSentence() {
+    var p = pool(), key = set.lang + ':' + set.feat;
+    var used = seen[key] || (seen[key] = {});
+    var fresh = p.filter(function (s) { return !used[s.id] && (!cur || s.id !== cur.id); });
+    if (!fresh.length) { seen[key] = used = {}; fresh = p.filter(function (s) { return !cur || s.id !== cur.id; }); if (!fresh.length) fresh = p; }
+    cur = fresh[Math.floor(Math.random() * fresh.length)];
+    used[cur.id] = true;
+    showSentence();
+  }
+
+  function showSentence() {
+    var Lg = L();
+    $('drill').innerHTML = 'Drills: ' + cur.features.map(function (f) { return '<b>' + esc(Lg.features[f].name) + '</b>'; }).join(' \u00b7 ');
+    var box = $('sentence');
+    box.innerHTML = '';
+    box.lang = Lg.locale;
+    cur.text.split(/\s+/).forEach(function (w, i) {
+      if (i) box.appendChild(document.createTextNode(' '));
+      var sp = document.createElement('span');
+      sp.className = 'w' + (isFocusWord(w) ? ' f' : '');
+      sp.textContent = w;
+      sp.tabIndex = 0;
+      sp.setAttribute('role', 'button');
+      sp.dataset.word = w;
+      box.appendChild(sp);
+    });
+    $('result').hidden = true;
+    $('againBtn').hidden = true;
+    $('live').textContent = '';
+    $('live').className = '';
+    $('best').textContent = best[cur.id] != null ? best[cur.id] : '\u2013';
+  }
+
+  function focusOf(word) {
+    for (var i = 0; i < cur.focus.length; i++) if (S.isFocus(word, cur.focus[i].word, set.lang)) return cur.focus[i];
+    return null;
+  }
+  function isFocusWord(w) { return !!focusOf(w); }
+  function speakable(w) { return w.replace(/^[¿¡"«“(]+|[.,;:!?"»”)]+$/g, ''); }
+
+  // ---- recognition ----
+  function setListening(on) {
+    listening = on;
+    $('micBtn').setAttribute('aria-pressed', String(on));
+    $('micTxt').textContent = on ? 'Listening\u2026 tap to stop' : 'Tap, then read the sentence aloud';
+  }
+
+  function startListening() {
+    if (!Rec || listening) return;
+    if (synth) synth.cancel();
+    var finals = null, interim = '', failed = false;
+    rec = new Rec();
+    rec.lang = L().locale;
+    rec.interimResults = true;
+    rec.maxAlternatives = 5;
+    rec.continuous = false;
+    rec.onresult = function (e) {
+      var text = '', done = true;
+      for (var i = 0; i < e.results.length; i++) { text += (i ? ' ' : '') + e.results[i][0].transcript; if (!e.results[i].isFinal) done = false; }
+      interim = text;
+      $('live').className = '';
+      $('live').textContent = text ? 'Heard: \u201c' + text + '\u201d' : '';
+      if (done) {
+        // One alternative per guess, joining the guesses of each result segment.
+        var n = 0, alts = [];
+        for (var k = 0; k < e.results.length; k++) n = Math.max(n, e.results[k].length);
+        for (var a = 0; a < n; a++) {
+          var parts = [];
+          for (var j = 0; j < e.results.length; j++) parts.push(e.results[j][Math.min(a, e.results[j].length - 1)].transcript);
+          alts.push(parts.join(' '));
+        }
+        finals = alts;
+      }
+    };
+    rec.onerror = function (e) {
+      failed = true;
+      var msg = {
+        'not-allowed': 'Microphone access was refused. Allow the microphone for this site in your browser settings, then try again.',
+        'service-not-allowed': 'Speech recognition is turned off in this browser. On iPhone, turn on Siri / Dictation in Settings.',
+        'no-speech': 'No speech heard. Tap the microphone and read the sentence aloud.',
+        'audio-capture': 'No microphone found.',
+        'network': 'Speech recognition needs an internet connection in this browser.',
+        'language-not-supported': 'This browser cannot recognise ' + L().label + '.'
+      }[e.error];
+      if (e.error === 'aborted') return;
+      $('live').className = 'err';
+      $('live').textContent = msg || ('Speech recognition stopped (' + e.error + '). Try again.');
+    };
+    rec.onend = function () {
+      setListening(false);
+      rec = null;
+      if (!finals && interim) finals = [interim]; // Safari sometimes ends without a final result
+      if (finals) showResult(finals);
+      else if (!failed) { $('live').className = 'err'; $('live').textContent = 'Nothing was heard. Tap the microphone and read the sentence aloud.'; }
+    };
+    try { rec.start(); setListening(true); track('at_start', { language: set.lang }); }
+    catch (err) { setListening(false); $('live').className = 'err'; $('live').textContent = 'Could not start the microphone: ' + (err && err.name || err); }
+  }
+
+  function stopListening() { if (rec) rec.stop(); }
+
+  // ---- result ----
+  function showResult(alts) {
+    var r = S.assess(cur.text, alts, set.lang, cur.focus.map(function (f) { return f.word; }));
+    var band = S.band(r.score);
+    tried++;
+    $('tried').textContent = tried;
+
+    // colour the words
+    var spans = $('sentence').querySelectorAll('.w');
+    var idx = 0;
+    spans.forEach(function (sp) {
+      if (!S.wordTokens(sp.dataset.word, set.lang).length) return;
+      var w = r.words[idx++];
+      sp.classList.remove('ok', 'no');
+      if (w) sp.classList.add(w.ok ? 'ok' : 'no');
+    });
+
+    var sc = $('score');
+    sc.textContent = r.score;
+    sc.className = 'score-big ' + band.id;
+    $('bandTxt').textContent = band.label;
+    $('live').className = '';
+    $('live').textContent = 'Heard: \u201c' + (alts[r.alt] || '') + '\u201d';
+
+    // tips for red words, focus words first
+    var red = r.words.filter(function (w) { return !w.ok; });
+    red.sort(function (a, b) { return (b.focus ? 1 : 0) - (a.focus ? 1 : 0); });
+    var tips = $('tips');
+    tips.innerHTML = '';
+    var shown = red.slice(0, 6);
+    shown.forEach(function (w) { tips.appendChild(tipCard(w)); });
+    if (red.length > shown.length) {
+      var more = document.createElement('div'); more.className = 'tip more';
+      more.textContent = 'And ' + (red.length - shown.length) + ' more red word' + (red.length - shown.length > 1 ? 's' : '') + '. Fix these first, then try again.';
+      tips.appendChild(more);
+    }
+    $('result').hidden = false;
+    $('againBtn').hidden = false;
+
+    // progress
+    if (best[cur.id] == null || r.score > best[cur.id]) { best[cur.id] = r.score; save('at-best', best); }
+    $('best').textContent = best[cur.id];
+    r.words.forEach(function (w) {
+      if (!w.focus) return;
+      var f = focusOf(w.text);
+      if (!f) return;
+      var k = set.lang + ':' + f.feat;
+      var st = feat[k] || (feat[k] = { n: 0, ok: 0 });
+      st.n++; if (w.ok) st.ok++;
+    });
+    save('at-feat', feat);
+    track('at_score', { language: set.lang, feature: cur.features[0], score_band: band.id, value: r.score });
+  }
+
+  function tipCard(w) {
+    var f = focusOf(w.text), Lg = L();
+    var issue, how, ipa = '';
+    if (f) { issue = Lg.features[f.feat].name; how = f.note || Lg.features[f.feat].tip; ipa = f.ipa; }
+    else {
+      var rule = R.match(w.text, set.lang);
+      if (rule) { issue = rule.issue; how = rule.tip; }
+      else { issue = 'Say it slowly'; how = 'Listen to the word, repeat it slowly syllable by syllable, then at normal speed inside the sentence.'; }
+    }
+    var card = document.createElement('div');
+    card.className = 'tip';
+    var word = speakable(w.text);
+    card.innerHTML = '<h3><span lang="' + Lg.locale + '">' + esc(word) + '</span>' + (ipa ? ' <span class="ipa">' + esc(ipa) + '</span>' : '') +
+      (voice ? ' <button type="button" class="tb lt" data-say="' + esc(word) + '" aria-label="Hear ' + esc(word) + '">\u25b6 Hear it</button>' : '') + '</h3>' +
+      '<p class="heard">' + (w.heard ? 'We heard: \u201c' + esc(w.heard) + '\u201d' : 'Not heard') + '</p>' +
+      '<p class="issue">' + esc(issue) + '</p><p class="how">' + esc(how) + '</p>';
+    return card;
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // ---- progress dialog ----
+  function featPct(k) { var st = feat[set.lang + ':' + k]; return st && st.n ? st.ok / st.n : null; }
+
+  function weakest() {
+    var list = Object.keys(L().features).filter(function (k) { var st = feat[set.lang + ':' + k]; return st && st.n >= 3; });
+    list.sort(function (a, b) { return featPct(a) - featPct(b); });
+    return list[0] || null;
+  }
+
+  function showProgress() {
+    var Lg = L();
+    $('progLang').textContent = Lg.label + ' \u2014 reference: ' + Lg.accent;
+    var box = $('progList');
+    box.innerHTML = '';
+    Object.keys(Lg.features).forEach(function (k) {
+      var st = feat[set.lang + ':' + k], pct = featPct(k);
+      var row = document.createElement('div'); row.className = 'prog';
+      row.innerHTML = '<div class="prog-top">' + esc(Lg.features[k].name) + '<span>' + (pct == null ? 'not tried yet' : Math.round(pct * 100) + '% \u00b7 ' + st.n + ' words') + '</span></div>' +
+        '<div class="bar"><i style="width:' + (pct == null ? 0 : Math.round(pct * 100)) + '%"></i></div>';
+      box.appendChild(row);
+    });
+    $('progDlg').showModal();
+  }
+
+  // ---- events ----
+  $('langs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-lang]');
+    if (!b || b.dataset.lang === set.lang) return;
+    stopListening();
+    set.lang = b.dataset.lang; set.feat = 'all'; save('at-set', set);
+    renderControls(); pickVoice(); cur = null; nextSentence(); closeMenu();
+  });
+  $('featSel').addEventListener('change', function () {
+    set.feat = this.value; save('at-set', set);
+    renderControls(); cur = null; nextSentence(); closeMenu();
+  });
+  $('weakBtn').addEventListener('click', function () {
+    var k = weakest();
+    closeMenu();
+    if (!k) { $('live').className = 'err'; $('live').textContent = 'Read a few sentences first: your weakest accent point shows after 3 tries.'; return; }
+    set.feat = k; save('at-set', set);
+    renderControls(); cur = null; nextSentence();
+    $('live').className = ''; $('live').textContent = 'Practising your weakest point: ' + L().features[k].name + '.';
+  });
+  $('progBtn').addEventListener('click', function () { closeMenu(); showProgress(); });
+  $('progClose').addEventListener('click', function () { $('progDlg').close(); });
+  $('resetBtn').addEventListener('click', function () {
+    best = {}; feat = {}; save('at-best', best); save('at-feat', feat);
+    $('best').textContent = '\u2013'; showProgress();
+  });
+  $('shareBtn').addEventListener('click', function () { closeMenu(); $('shareDlg').showModal(); });
+  $('shClose').addEventListener('click', function () { $('shareDlg').close(); });
+
+  $('micBtn').addEventListener('click', function () { if (listening) stopListening(); else startListening(); });
+  $('nextBtn').addEventListener('click', function () { stopListening(); nextSentence(); });
+  $('againBtn').addEventListener('click', function () { showSentence(); startListening(); });
+  $('listenBtn').addEventListener('click', function () { speak(cur.text, 0.95); });
+  $('slowBtn').addEventListener('click', function () { speak(cur.text, 0.7); });
+  $('sentence').addEventListener('click', function (e) { var w = e.target.closest('.w'); if (w) speak(speakable(w.dataset.word), 0.8); });
+  $('sentence').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('w')) { e.preventDefault(); speak(speakable(e.target.dataset.word), 0.8); } });
+  $('tips').addEventListener('click', function (e) { var b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say, 0.75); });
+
+  var head = $('head');
+  function closeMenu() { head.classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); }
+  $('menuBtn').addEventListener('click', function () {
+    var open = head.classList.toggle('open');
+    this.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { stopListening(); if (synth) synth.cancel(); } });
+
+  // ---- start ----
+  $('year').textContent = new Date().getFullYear();
+  if (!Rec) { $('micBtn').disabled = true; $('unsupported').hidden = false; }
+  renderControls();
+  pickVoice();
+  nextSentence();
+})();
