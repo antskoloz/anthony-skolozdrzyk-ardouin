@@ -10,6 +10,7 @@ tags:
   - cte
   - query performance
 draft: false
+noindex: true
 ---
 > **Short answer:** Use a CTE to make a query readable, a subquery for a small one-off lookup, and a temp table when a big intermediate result is used several times or needs an index. None of them is always faster, so read the query plan before assuming.
 

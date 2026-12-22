@@ -37,7 +37,7 @@ const canonicalUrl = buildCanonicalUrl(Astro, path);
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <title>{pageTitle(title)}</title>
     <meta name="description" content={description} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <link rel="canonical" href={canonicalUrl} />}
 
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={pageTitle(title)} />

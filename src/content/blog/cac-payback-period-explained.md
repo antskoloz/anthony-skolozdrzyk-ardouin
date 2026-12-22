@@ -9,6 +9,7 @@ tags:
   - metrics
   - marketing analytics
 draft: false
+noindex: true
 ---
 > **Short answer:** CAC payback period is how many months of gross margin from a new customer it takes to recover what you spent acquiring them. `CAC payback (months) = CAC ÷ (Average order value × Orders per year ÷ 12 × Gross margin)`. Under 12 months is commonly treated as healthy for SaaS, but the right target depends on your growth stage and how much cash you have to fund the gap.
 

@@ -10,13 +10,12 @@ tags:
   - time intelligence
   - reporting
 draft: false
+noindex: true
 ---
 
 > **Short answer:** Time intelligence only works with a proper date table: one row per day, no gaps, marked as the date table. With that in place, `TOTALYTD` gives year-to-date, `SAMEPERIODLASTYEAR` gives the prior year, and `DATESINPERIOD` gives a rolling window. Each is a `CALCULATE` that swaps the time filter.
 
 "How are we doing versus last year?" is probably the most common question a report gets asked. It is also where many beginners meet DAX errors that read like riddles.
-
-<!-- ANTHONY: add a real story here (a year-over-year or YTD number that was wrong, and why) -->
 
 The good news is that the patterns are short. The catch is the date table. Names below are illustrative.
 

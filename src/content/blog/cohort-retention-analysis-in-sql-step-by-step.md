@@ -10,13 +10,12 @@ tags:
   - retention
   - data analytics
 draft: false
+noindex: true
 ---
 
 > **Short answer:** Assign every user to the month they first showed up, measure how many months later each activity happened, then count distinct users per cohort and month and divide by the cohort's starting size. The result is the familiar retention triangle.
 
 "Are we keeping our customers?" sounds like one question. It is really many, because customers who joined in January behave differently from those who joined in June. A single retention percentage blends them all together and hides the story.
-
-<!-- ANTHONY: add a real story here (a case where an overall average hid what cohorts showed) -->
 
 Cohort analysis fixes that. The pattern is short once you see it. The [dev.to walkthrough](https://dev.to/michaelnocito/cohort-retention-analysis-in-sql-step-by-step-3e03) and [Holistics](https://www.holistics.io/blog/calculate-cohort-retention-analysis-with-sql/) describe it the same way, and it is the same three steps I use.
 

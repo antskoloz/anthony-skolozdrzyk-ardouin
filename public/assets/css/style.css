@@ -1537,3 +1537,21 @@ p {
   font-size: 0.88rem;
   color: var(--text-muted);
 }
+
+/* Tables in blog posts */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 24px 0;
+  font-size: 0.95em;
+}
+.prose th,
+.prose td {
+  padding: 10px 16px 10px 0;
+  border-bottom: 1px solid #dbe2ee;
+  text-align: left;
+  vertical-align: top;
+}
+.prose th { font-weight: 700; }

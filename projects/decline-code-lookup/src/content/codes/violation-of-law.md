@@ -1,4 +1,5 @@
 ---
+noindex: true
 slug: violation-of-law
 title: Transaction Violates Law
 category: risk-compliance

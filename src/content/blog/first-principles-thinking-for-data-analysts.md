@@ -8,6 +8,7 @@ tags:
   - problem solving
   - data analytics
 draft: false
+noindex: true
 ---
 > **Short answer:** First-principles thinking means breaking a problem down to what you know is true, separating it from what you're assuming, and rebuilding the answer from there. For an analyst, it usually starts with three questions: what decision is this for, what is this number actually counting, and what would have to be true for this conclusion to hold?
 

@@ -10,6 +10,7 @@ tags:
   - data analyst
   - interview
 draft: false
+noindex: true
 ---
 > **Short answer:** Most SQL interviews for analyst roles rotate through the same handful of patterns: joins and why rows duplicate, filtering vs aggregating with `GROUP BY`/`HAVING`, window functions for ranking or running totals, finding duplicate rows, and one open-ended query where the interviewer cares more about your reasoning out loud than the exact syntax. Knowing the pattern behind a question matters more than memorizing a specific query.
 

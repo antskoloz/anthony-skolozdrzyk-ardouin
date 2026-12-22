@@ -10,6 +10,7 @@ tags:
   - tracking
   - data analytics
 draft: false
+noindex: true
 ---
 > **Short answer:** UTM parameters are query-string tags — `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` — appended to a URL so your analytics tool knows where a visit came from. They only work if everyone tags links the same way, so a consistent naming convention matters more than the tool used to add them.
 

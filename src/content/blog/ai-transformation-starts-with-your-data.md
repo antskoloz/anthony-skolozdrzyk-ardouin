@@ -9,6 +9,7 @@ tags:
   - data quality
   - data strategy
 draft: false
+noindex: true
 ---
 > **Short answer:** AI transformation usually stalls on data, not models. Gartner expects organisations to abandon 60% of AI projects that lack AI-ready data through 2026, and RAND notes estimates that more than 80% of AI projects fail. Before choosing a model, check that your key metrics have one definition, your data has an owner, and you can measure whether the AI actually helped.
 

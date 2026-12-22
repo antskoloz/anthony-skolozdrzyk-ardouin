@@ -10,6 +10,7 @@ tags:
   - llm
   - data quality
 draft: false
+noindex: true
 ---
 > **Short answer:** An LLM without a tool connected to your actual data is predicting the most plausible next words, not computing an answer from your numbers. It can state a wrong figure with exactly the same confident tone as a correct one. Treat any specific number an LLM states without showing you the query or calculation behind it as unverified until you check it.
 

@@ -16,8 +16,6 @@ draft: false
 
 If you've ever run a query, stared at the result, and thought "that number can't be right", you're in good company. I've done it more times than I'd like to admit. The good news is that most of these moments come from the same handful of causes, and once you can spot them, they take minutes to fix instead of hours.
 
-<!-- ANTHONY: add a real story here (a query that returned a wrong number and what caused it) -->
-
 This cheat sheet is the short list I would hand to a colleague on their first day. The table names (`orders`, `customers`) are made up for illustration, and the syntax is standard SQL that works in PostgreSQL, DuckDB and most warehouses. Where a database differs, I say so.
 
 Lists like this one are common. Sites such as [LearnSQL](https://learnsql.com/blog/sql-for-data-analysis-cheat-sheet/) and [Pangaea X](https://www.pangaeax.com/blogs/sql-cheat-sheet-for-data-analysts/) put the same building blocks at the top for analysts: `SELECT` with `WHERE`, `GROUP BY` with aggregates, joins, window functions, CTEs and `CASE WHEN`. That matches what I use every week.

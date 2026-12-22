@@ -10,6 +10,7 @@ tags:
   - workflow
   - data analytics
 draft: false
+noindex: true
 ---
 > **Short answer:** Hand AI the repetitive, checkable work: boilerplate code, first drafts, summaries, cleaning routines, and explaining other people's queries. Keep the judgment work: framing the question, defining metrics, choosing what matters, and deciding what the business should do. When in doubt, ask whether you could check the output faster than you could produce it.
 

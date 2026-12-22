@@ -43,6 +43,7 @@ const codes = defineCollection({
     metaDescription: z.string().optional(),
 
     lastUpdated: z.coerce.date().optional(),
+    noindex: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });

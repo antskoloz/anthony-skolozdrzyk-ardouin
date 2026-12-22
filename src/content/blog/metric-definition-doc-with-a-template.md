@@ -10,6 +10,7 @@ tags:
   - data governance
   - data analytics
 draft: false
+noindex: true
 ---
 > **Short answer:** A metric definition is a one-page record of what a number means: its plain-language definition, formula, grain, inclusions and exclusions, source, owner and how you check it. Write one for every metric that appears in a report, and the "why doesn't your number match mine?" meetings mostly disappear.
 

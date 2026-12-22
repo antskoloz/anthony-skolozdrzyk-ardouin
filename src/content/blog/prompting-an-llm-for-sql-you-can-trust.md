@@ -10,6 +10,7 @@ tags:
   - prompt engineering
   - ai for analysts
 draft: false
+noindex: true
 ---
 > **Short answer:** Give the model your real schema, your metric definitions and two or three worked examples, ask it to explain its joins, and then check the result against a number you already know. The most common failures are queries that run fine but answer a different question, so testing matters more than clever wording.
 

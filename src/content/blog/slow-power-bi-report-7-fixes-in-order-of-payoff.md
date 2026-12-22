@@ -10,6 +10,7 @@ tags:
   - optimization
   - data modeling
 draft: false
+noindex: true
 ---
 > **Short answer:** Measure first with Performance Analyzer, so you know whether the problem is the visuals, the DAX or the data model. Then fix in this order: cut unused data, get to a star schema, simplify the visuals on the page, tidy your measures, and only after that consider heavier options like aggregations.
 

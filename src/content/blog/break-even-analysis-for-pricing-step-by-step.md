@@ -10,6 +10,7 @@ tags:
   - finance
   - data analytics
 draft: false
+noindex: true
 ---
 > **Short answer:** Break-even units = fixed costs ÷ contribution per unit, where contribution is the selling price minus the variable cost of making one more unit. Below that number of units you lose money for the period; above it, every additional unit is pure profit before those fixed costs return next period. A discount changes this math in a way that's easy to underestimate — a 10% price cut at a 40% margin needs about 33% more volume just to break even on profit, not revenue.
 

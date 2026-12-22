@@ -1,4 +1,5 @@
 ---
+noindex: true
 slug: no-credit-account
 title: No Credit Account
 category: card-issuer-restriction

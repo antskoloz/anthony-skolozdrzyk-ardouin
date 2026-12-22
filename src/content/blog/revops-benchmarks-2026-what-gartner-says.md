@@ -10,6 +10,7 @@ tags:
   - benchmarks
   - sales operations
 draft: false
+noindex: true
 ---
 > **Short answer:** Gartner predicts that by 2026, 75% of the highest-growth companies will adopt a RevOps model, up from less than 30%, and reports that advanced-maturity RevOps teams are twice as likely to exceed revenue goals. Many other 2026 benchmark reports publish precise percentages without naming a method or source, so check the sourcing before you put any of them in a board deck.
 

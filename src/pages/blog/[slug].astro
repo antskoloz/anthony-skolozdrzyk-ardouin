@@ -38,16 +38,20 @@ const dateFormat: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long',
   description={post.data.description}
   canonicalPath={`/blog/${post.id}/`}
   ogImage={ogImage}
+  noindex={post.data.noindex}
   article={{ pubDate: post.data.pubDate, updatedDate: post.data.updatedDate, tags: post.data.tags }}
 >
   <div class="container">
-    <a href="../" class="back-link">&larr; Back to blog</a>
+    <a href="/blog/" class="back-link">&larr; Back to blog</a>
 
     <header class="post-header">
       <div class="blog-meta">
         <time datetime={post.data.pubDate.toISOString()}>
           {post.data.pubDate.toLocaleDateString('en-US', dateFormat)}
         </time>
+        {post.data.updatedDate && (
+          <span>Updated <time datetime={post.data.updatedDate.toISOString()}>{post.data.updatedDate.toLocaleDateString('en-US', dateFormat)}</time></span>
+        )}
       </div>
       <h1>{post.data.title}</h1>
       {post.data.tags.length > 0 && (

@@ -49,6 +49,7 @@ const definedTermJsonLd = {
   description={data.metaDescription ?? data.summary}
   path={`/codes/${data.slug}/`}
   ogType="article"
+  noindex={data.noindex}
 >
   <Fragment slot="head">
     <script type="application/ld+json" is:inline set:html={JSON.stringify(definedTermJsonLd)} />

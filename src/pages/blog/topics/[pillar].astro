@@ -3,14 +3,15 @@ import { getCollection } from 'astro:content';
 import { isLive } from '../../../lib/publish';
 import BlogLayout from '../../../layouts/BlogLayout.astro';
 import BlogPostCard from '../../../components/BlogPostCard.astro';
-import { blogPillars, type BlogPillar } from '../../../data/blog-pillars';
+import { blogPillars, MIN_INDEXABLE_POSTS, type BlogPillar } from '../../../data/blog-pillars';
 
 export async function getStaticPaths() {
   const allLive = await getCollection('blog', ({ data }) => isLive(data));
   return blogPillars.map((pillar) => {
     const posts = allLive
       .filter((p) => pillar.postSlugs.includes(p.id))
-      .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+      // posts we want found first, then newest
+      .sort((a, b) => Number(a.data.noindex) - Number(b.data.noindex) || b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
     return { params: { pillar: pillar.slug }, props: { pillar, posts } };
   });
 }
@@ -27,6 +28,7 @@ const { pillar, posts } = Astro.props;
   title={pillar.name}
   description={pillar.intro}
   canonicalPath={`/blog/topics/${pillar.slug}/`}
+  noindex={posts.filter((p) => !p.data.noindex).length < MIN_INDEXABLE_POSTS}
 >
   <section class="blog-hero">
     <div class="container">

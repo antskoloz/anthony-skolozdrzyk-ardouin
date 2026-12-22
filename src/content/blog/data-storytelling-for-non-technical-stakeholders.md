@@ -10,13 +10,12 @@ tags:
   - stakeholders
   - data analytics
 draft: false
+noindex: true
 ---
 
 > **Short answer:** Lead with the answer, not the method. Say what happened, why it matters and what you recommend, in that order, in the words your audience uses. Put the detail in an appendix. A good analysis that nobody acts on has not done its job.
 
 You spent two days on the analysis. You present it in five minutes. The first slide is the data source, the second is the methodology, and by the third slide the sales director is checking their phone. Sound familiar? I have been the person presenting that deck.
-
-<!-- ANTHONY: add a real story here (a presentation that landed, or one that fell flat, and what you changed) -->
 
 Data storytelling sounds fluffy, but it is the practical skill of getting a decision out of your findings. Databricks' [overview of data storytelling](https://www.databricks.com/blog/what-is-data-storytelling) describes it as the structured combination of data, visuals and narrative. Here is how I make it work in practice.
 

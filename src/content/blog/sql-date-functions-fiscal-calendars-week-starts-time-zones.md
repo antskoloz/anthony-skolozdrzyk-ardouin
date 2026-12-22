@@ -16,8 +16,6 @@ draft: false
 
 Two analysts run "revenue last week" and get different numbers. Neither is wrong. One counts weeks from Monday, the other from Sunday, and an order at 23:30 in Munich landed on a different day in UTC.
 
-<!-- ANTHONY: add a real story here (a report where two teams got different numbers because of dates, weeks or time zones) -->
-
 Dates look simple and cause more silent errors than almost anything else in reporting. Here are the decisions to make and the SQL to match. Examples use PostgreSQL and DuckDB syntax, and I point out where other databases differ. The tables are illustrative.
 
 ## How do I group by day, week or month?

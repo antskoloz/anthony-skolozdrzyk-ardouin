@@ -9,6 +9,7 @@ tags:
   - data analytics
   - sql cheat sheet
 draft: false
+noindex: true
 ---
 > **Short answer:** A join combines rows from two tables based on a matching condition. `INNER JOIN` keeps only rows that match on both sides. `LEFT JOIN` keeps every row from the left table and fills in `NULL` where there's no match. `RIGHT JOIN` is the mirror of `LEFT`. `FULL JOIN` keeps every row from both sides. Most reporting queries need `INNER` or `LEFT`; the other two are rarer than tutorials suggest.
 

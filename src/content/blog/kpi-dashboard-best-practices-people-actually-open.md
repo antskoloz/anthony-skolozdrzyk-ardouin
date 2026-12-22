@@ -10,6 +10,7 @@ tags:
   - power bi
   - data visualization
 draft: false
+noindex: true
 ---
 > **Short answer:** Start from the decisions the dashboard should support, not from the data you happen to have. Show a handful of KPIs, define each one, make the most important number obvious in a few seconds, keep the data fresh automatically, and check who really uses it. A dashboard nobody opens is just an expensive hobby.
 

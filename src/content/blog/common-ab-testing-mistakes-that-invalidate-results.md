@@ -9,6 +9,7 @@ tags:
   - data analytics
   - experimentation
 draft: false
+noindex: true
 ---
 > **Short answer:** Most invalid A/B tests aren't caused by wrong math — the significance formula is usually applied correctly. They're caused by how the test was run: stopping early when it looks good, testing so many metrics that one hits significance by chance, running with too little traffic for the effect you're trying to detect, or letting something outside the test contaminate the result. Each of these breaks the test's assumptions before the statistics ever get a chance to be wrong.
 

@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
-import { isLive } from '../lib/publish';
+import { isIndexable } from '../lib/publish';
 import { blogPillars } from '../data/blog-pillars';
 import { SITE_URL, AUTHOR_NAME } from '../consts';
 
@@ -18,7 +18,7 @@ const tools = [
 ] as const;
 
 export const GET: APIRoute = async () => {
-  const live = await getCollection('blog', ({ data }) => isLive(data));
+  const live = await getCollection('blog', ({ data }) => isIndexable(data));
   const byId = new Map(live.map((p) => [p.id, p]));
 
   const lines: string[] = [

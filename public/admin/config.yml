@@ -32,4 +32,5 @@ collections:
       - { label: "Hero Image", name: "heroImage", widget: "image", required: false, media_library: { config: { multiple: false } } }
       - { label: "Tags", name: "tags", widget: "list", required: false }
       - { label: "Draft", name: "draft", widget: "boolean", default: true, hint: "Draft posts are not built into the live site." }
+      - { label: "Hide from search engines", name: "noindex", widget: "boolean", default: false, required: false, hint: "Keeps the post online but out of Google, the sitemap and the main blog list. Turn off once the post has first-hand content." }
       - { label: "Body", name: "body", widget: "markdown" }

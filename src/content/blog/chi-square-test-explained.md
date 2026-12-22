@@ -10,6 +10,7 @@ tags:
   - data analytics
   - ab testing
 draft: false
+noindex: true
 ---
 > **Short answer:** A chi-square test checks whether the differences you see between two or more groups' categorical outcomes are bigger than random chance would produce. It compares the counts you actually observed against the counts you'd expect if every group behaved identically, using χ² = Σ(O − E)²/E. It generalizes a simple two-group comparison to any number of groups or outcome categories.
 

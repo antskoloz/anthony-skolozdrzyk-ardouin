@@ -29,7 +29,11 @@ for (const name of names) {
     cpSync(join(dir, 'dist'), target, { recursive: true });
   } else {
     console.log(`\n[projects] copying static project ${name}`);
-    cpSync(dir, target, { recursive: true });
+    // Keep repo-only files (docs, tests) off the public site.
+    cpSync(dir, target, {
+      recursive: true,
+      filter: (src) => !/README\.md$|\.test\.mjs$/.test(src),
+    });
   }
 }
 

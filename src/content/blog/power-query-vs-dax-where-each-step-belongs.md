@@ -10,6 +10,7 @@ tags:
   - dax
   - data modeling
 draft: false
+noindex: true
 ---
 > **Short answer:** Shape and clean the data in Power Query, as far upstream as you can. Calculate business numbers in DAX measures, because they respond to what the user selects. Use a DAX calculated column only when the value is fixed per row and you need to filter or group by it.
 

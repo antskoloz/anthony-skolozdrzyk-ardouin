@@ -9,6 +9,7 @@ tags:
   - rice framework
   - data analytics
 draft: false
+noindex: true
 ---
 > **Short answer:** RICE scores each roadmap idea as `Reach × Impact × Confidence ÷ Effort`, forcing you to write down explicit assumptions about how many people it affects, how much it helps, how sure you are, and how much work it takes — instead of arguing from whoever's opinion is loudest in the room. It's a structuring tool for the debate, not a replacement for judgment.
 

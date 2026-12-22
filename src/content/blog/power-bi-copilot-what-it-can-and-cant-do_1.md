@@ -10,6 +10,7 @@ tags:
   - business intelligence
   - ai analytics
 draft: false
+noindex: true
 ---
 
 > **Short answer:** Copilot in Power BI can draft DAX, build report pages, summarize a report and answer questions about a semantic model. It's only as good as the model underneath it, and Microsoft's own documentation says the output isn't guaranteed to be correct. Treat it as a quick first draft that you check, not as an analyst you trust.

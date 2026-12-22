@@ -1,4 +1,5 @@
 ---
+noindex: true
 slug: merchant-category-blocked
 title: Merchant Category Restricted by Issuer
 seoTitle: "Merchant Category Blocked by Issuer: Decline Meaning"

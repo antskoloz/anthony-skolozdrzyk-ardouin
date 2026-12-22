@@ -10,6 +10,7 @@ tags:
   - data analytics
   - calculate
 draft: false
+noindex: true
 ---
 > **Short answer:** `VAR` lets you compute a value once, give it a name, and reuse it inside a measure instead of repeating the same expression. It's faster, because the engine evaluates it once instead of once per reference, and it's easier to debug, because you can temporarily `RETURN` a variable on its own to see exactly what it holds.
 

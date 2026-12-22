@@ -1,4 +1,5 @@
 ---
+noindex: true
 slug: no-savings-account
 title: No Savings Account
 category: card-issuer-restriction

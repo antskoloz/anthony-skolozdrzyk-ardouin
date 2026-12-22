@@ -10,13 +10,12 @@ tags:
   - hiring
   - data analytics
 draft: false
+noindex: true
 ---
 
 > **Short answer:** Build a few projects, not many. Each one should start from a business problem, show how you cleaned the data, state the insight and a recommendation, and admit its limits. Publish it with a clear write-up, because a hiring manager will skim it in under a minute.
 
 A portfolio is not a museum of every tutorial you completed. It is a small set of proofs that you can take a messy question, work through the data and communicate something a business could act on. Here is how I would build one, and how I look at them when the shoe is on the other foot.
-
-<!-- ANTHONY: add a real story here (a portfolio or project that impressed you, or a common mistake you see when reviewing candidates) -->
 
 The advice below combines what hiring-focused guides say with my own view of what makes analysis credible. Where it is my opinion, I say so.
 

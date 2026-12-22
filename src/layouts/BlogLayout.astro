@@ -6,6 +6,7 @@ interface Props {
   description: string;
   canonicalPath: string; // e.g. "/blog/" or "/blog/my-post/"
   ogImage?: string;
+  noindex?: boolean;
   article?: {
     pubDate: Date;
     updatedDate?: Date;
@@ -13,11 +14,11 @@ interface Props {
   };
 }
 
-const { title, description, canonicalPath, ogImage, article } = Astro.props;
+const { title, description, canonicalPath, ogImage, noindex = false, article } = Astro.props;
 const canonicalURL = `${SITE_URL}${canonicalPath}`;
 const imageURL = ogImage ? `${SITE_URL}${ogImage}` : `${SITE_URL}/assets/img/og/default.png`;
 // Google cuts titles at ~60 chars; add the name only when it still fits (og:site_name carries it otherwise).
-const baseTitle = canonicalPath === '/blog/' ? 'Blog' : title;
+const baseTitle = title;
 const pageTitle = `${baseTitle} | ${SITE_TITLE}`.length <= 60 ? `${baseTitle} | ${SITE_TITLE}` : baseTitle;
 
 const articleJsonLd = article
@@ -28,13 +29,26 @@ const articleJsonLd = article
       headline: title,
       description,
       datePublished: article.pubDate.toISOString(),
-      ...(article.updatedDate ? { dateModified: article.updatedDate.toISOString() } : {}),
+      dateModified: (article.updatedDate ?? article.pubDate).toISOString(),
+      inLanguage: 'en',
       url: canonicalURL,
       image: imageURL,
       keywords: article.tags.join(', '),
-      author: { '@id': AUTHOR_PERSON_ID, name: AUTHOR_NAME },
-      publisher: { '@id': AUTHOR_PERSON_ID, name: AUTHOR_NAME },
+      author: { '@type': 'Person', '@id': AUTHOR_PERSON_ID, name: AUTHOR_NAME, url: `${SITE_URL}/` },
+      publisher: { '@type': 'Person', '@id': AUTHOR_PERSON_ID, name: AUTHOR_NAME, url: `${SITE_URL}/` },
       mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalURL },
+    }
+  : null;
+
+const breadcrumbJsonLd = article
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog/` },
+        { '@type': 'ListItem', position: 3, name: title, item: canonicalURL },
+      ],
     }
   : null;
 ---
@@ -47,7 +61,7 @@ const articleJsonLd = article
 <title>{pageTitle}</title>
 <meta name="description" content={description}>
 <meta name="author" content={AUTHOR_NAME}>
-<meta name="robots" content="index, follow">
+<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'}>
 
 <link rel="canonical" href={canonicalURL}>
 
@@ -75,6 +89,9 @@ const articleJsonLd = article
 
 {articleJsonLd && (
   <script type="application/ld+json" is:inline set:html={JSON.stringify(articleJsonLd)} />
+)}
+{breadcrumbJsonLd && (
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(breadcrumbJsonLd)} />
 )}
 
 <!-- Google tag (gtag.js) -->

@@ -10,6 +10,7 @@ tags:
   - finance
   - data analytics
 draft: false
+noindex: true
 ---
 > **Short answer:** Early-stage SaaS companies are usually valued with revenue multiples (ARR × a multiple drawn from comparable deals) because a discounted cash flow (DCF) model needs cash flow projections that are unreliable this early. Understanding DCF mechanics still matters, though, because a revenue multiple is really a shortcut for what a full DCF would otherwise calculate explicitly.
 

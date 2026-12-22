@@ -25,7 +25,7 @@ curatedRank.delete(currentId);
 
 const sharedTags = (p: CollectionEntry<'blog'>) => p.data.tags.filter((t) => currentTags.has(t)).length;
 const related = allLive
-  .filter((p) => curatedRank.has(p.id))
+  .filter((p) => curatedRank.has(p.id) && !p.data.noindex)
   .sort((a, b) => sharedTags(b) - sharedTags(a) || curatedRank.get(a.id)! - curatedRank.get(b.id)!)
   .slice(0, 3);
 ---

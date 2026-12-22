@@ -150,6 +150,9 @@ export const blogPillars: BlogPillar[] = [
   },
 ];
 
+// Topic pages with fewer indexable posts than this are thin lists: online, but noindex.
+export const MIN_INDEXABLE_POSTS = 3;
+
 export function getPillarsForSlug(id: string): BlogPillar[] {
   return blogPillars.filter((p) => p.postSlugs.includes(id));
 }

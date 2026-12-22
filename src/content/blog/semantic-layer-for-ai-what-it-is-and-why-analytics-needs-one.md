@@ -11,6 +11,7 @@ tags:
   - metrics
   - data analytics
 draft: false
+noindex: true
 ---
 > **Short answer:** A semantic layer is a shared, written-down definition of your business metrics and how tables join. When an AI tool asks it for "revenue" instead of guessing at raw tables, it uses the same definition your dashboards use. Vendor benchmarks report large accuracy gains from this, though they are vendor benchmarks, so treat the exact figures with care.
 

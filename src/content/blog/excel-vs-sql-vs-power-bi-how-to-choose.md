@@ -10,6 +10,7 @@ tags:
   - power bi
   - tools
 draft: false
+noindex: true
 ---
 > **Short answer:** Use Excel for quick, small, one-off analysis. Use SQL to get and shape data at scale, and to make the logic repeatable. Use Power BI to share interactive reports with many people from a governed model. Most real work uses all three, at different steps.
 

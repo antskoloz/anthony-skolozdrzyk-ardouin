@@ -14,6 +14,9 @@ const blog = defineCollection({
     heroImage: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
+    // Page stays online but asks search engines not to index it, and drops out of
+    // the sitemap, RSS, llms.txt and the main blog list.
+    noindex: z.boolean().default(false),
   }),
 });
 

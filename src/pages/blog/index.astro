@@ -1,19 +1,19 @@
 ---
 import { getCollection } from 'astro:content';
-import { isLive } from '../../lib/publish';
+import { isIndexable } from '../../lib/publish';
 import BlogLayout from '../../layouts/BlogLayout.astro';
 import BlogPostCard from '../../components/BlogPostCard.astro';
 import { SITE_DESCRIPTION } from '../../consts';
 
-const allPosts = await getCollection('blog', ({ data }) => isLive(data));
+const allPosts = await getCollection('blog', ({ data }) => isIndexable(data));
 const posts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
-<BlogLayout title="Blog" description={SITE_DESCRIPTION} canonicalPath="/blog/">
+<BlogLayout title="SQL, Power BI, AI and RevOps Notes" description={SITE_DESCRIPTION} canonicalPath="/blog/">
   <section class="blog-hero">
     <div class="container">
       <p class="eyebrow">Notes &amp; writing</p>
-      <h1>Blog</h1>
+      <h1>Notes on SQL, Power BI, AI and RevOps</h1>
       <p>Revenue Operations, payments and data analytics — practical notes from running RevOps and analytics at scale.</p>
       <p class="blog-hero-authorship">Thinking and expertise from Anthony, written with Claude.</p>
       <div class="blog-hero__actions">

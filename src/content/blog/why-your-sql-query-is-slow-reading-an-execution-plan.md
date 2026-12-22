@@ -9,6 +9,7 @@ tags:
   - data analytics
   - sql cheat sheet
 draft: false
+noindex: true
 ---
 > **Short answer:** Most slow queries come from one of a few causes: a full table scan where an index could help, a function wrapped around an indexed column that prevents the index from being used, or a huge join happening before a filter narrows things down. `EXPLAIN` (or `EXPLAIN ANALYZE`) shows you the plan the database actually chose, and the fix is usually visible once you know what to look for.
 
