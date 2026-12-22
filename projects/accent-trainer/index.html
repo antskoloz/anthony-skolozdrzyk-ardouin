@@ -55,6 +55,7 @@
     { "@type": "Question", "name": "How is my pronunciation scored?", "acceptedAnswer": { "@type": "Answer", "text": "Your browser's speech recogniser, set to the target language, writes down what it heard. Each word of the sentence it wrote correctly turns green, the others red. The score is the share of words recognised out of 100, with the words that carry the sentence's accent point counted double." } },
     { "@type": "Question", "name": "Does a score of 100 mean I have a native accent?", "acceptedAnswer": { "@type": "Answer", "text": "No. It means a speech recogniser trained on native speakers understood every word. That correlates with a good accent but is not the same thing: the recogniser also guesses from context, so it can forgive a sound. Sentences with word pairs such as poisson and poison, Kirche and Kirsche, pero and perro, or ship and sheep make it stricter." } },
     { "@type": "Question", "name": "Which accents are used as the reference?", "acceptedAnswer": { "@type": "Answer", "text": "The standard ones: Parisian French, standard High German (Hochdeutsch), General American English and Castilian Spanish from Spain." } },
+    { "@type": "Question", "name": "Whose voice is the native model?", "acceptedAnswer": { "@type": "Answer", "text": "For German, American English and Spanish, each sentence was recorded in advance with a computer-generated voice (Piper text-to-speech) trained on recordings that native speakers gave to the public domain: Thorsten for German, Mike for English and Davefx for Spanish. It is not a human speaker, so it can occasionally misplace a stress. French has no voice of that kind yet, so it uses your device's own voice and shows no melody graph. Full credits are at the bottom of this page." } },
     { "@type": "Question", "name": "Which browsers work?", "acceptedAnswer": { "@type": "Answer", "text": "Chrome and Edge on a computer or Android phone, and Safari on iPhone, iPad and Mac. Firefox has no speech recognition, so you can listen to the sentences there but not be scored." } },
     { "@type": "Question", "name": "Is my voice recorded or sent anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "Your reading is recorded only in this page's memory, so you can play it back next to the native voice, and it is thrown away when you go to the next sentence or try again. This site never receives, saves or uploads your voice. The speech recognition is done by your browser: Chrome and Edge send the audio to Google's or Microsoft's speech service to turn it into text, and Safari may send it to Apple. Your best scores and weakest sounds are saved only on your own device." } }
   ]
@@ -102,6 +103,12 @@
     <button type="button" class="tb lt" id="listenBtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg> Listen</button>
     <button type="button" class="tb lt" id="slowBtn">Slowly</button>
    </div>
+   <div id="melody" hidden>
+    <div class="mel-head"><span class="mel-title">Melody</span><span class="mel-key"><i class="kn"></i>Native <span id="melKeyYou" hidden><i class="ky"></i>You</span></span></div>
+    <svg id="melSvg" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Pitch of the native reading, and of yours after you read"></svg>
+    <div id="melWords" aria-hidden="true"></div>
+    <p class="note" id="melNote" aria-live="polite"></p>
+   </div>
    <button type="button" id="micBtn" class="mic" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4M8.5 21h7"/></svg><span id="micTxt">Tap, then read the sentence aloud</span></button>
    <p id="live" aria-live="polite"></p>
    <div id="result" hidden>
@@ -147,6 +154,7 @@
   <p><strong>The score.</strong> Your browser's speech recogniser writes down what it heard and offers up to five guesses. Each guess is lined up with the sentence word by word; the guess that matches most words is kept. A word is green when the recogniser wrote it, red otherwise. Extra words, like a hesitation, cost nothing.</p>
   <div class="formula">score = 100 × (green words, accent-point words counted twice) ÷ (all words, accent-point words counted twice)</div>
   <p><strong>The tips.</strong> A red word gets the tip written for it in this sentence; otherwise a tip chosen from its spelling (for example a German "ch" after a, o, u gives the ach-sound tip); otherwise the advice to listen, say it slowly, then at normal speed.</p>
+  <p><strong>The native voice and the melody.</strong> For German, American English and Spanish, every sentence comes with a recording made in advance by a computer-generated voice trained on native speakers (see the credits below). The green line is its melody: the pitch going up and down, in semitones around the voice's own middle, so a low and a high voice can be compared. When you read, the page finds your pitch the same way and lines your reading up with the native one sound by sound (dynamic time warping), so your red line sits under the same words. The melody does not change the score; it shows where the stress and the rises and falls should be.</p>
   <p><strong>Hearing yourself.</strong> While you read, the page also records you, in its memory only. After the score, <em>Compare</em> plays the native voice and then your recording, and the bars show the shape of your reading (pauses, swallowed words). On many phones the microphone can't record and recognise at the same time; the page then notices the silent recording and gives you a <em>Record myself</em> button to read once more just to hear yourself (that take is not scored).</p>
   <p><strong>Limits:</strong> the score tells you whether a speech recogniser trained on native speakers understood each word, not how native you sound. Recognisers also guess from context, so they can forgive a sound in a sentence that makes sense. Treat 100 as "clearly understood", and use the Listen button to compare the sound itself.</p>
  </section>
@@ -165,6 +173,10 @@
    <p>The standard ones: Parisian French, standard High German (Hochdeutsch), General American English and Castilian Spanish from Spain.</p>
   </details>
   <details>
+   <summary>Whose voice is the native model?</summary>
+   <p>For German, American English and Spanish, each sentence was recorded in advance with a computer-generated voice (Piper text-to-speech) trained on recordings that native speakers gave to the public domain: Thorsten for German, Mike for English and Davefx for Spanish. It is not a human speaker, so it can occasionally misplace a stress. French has no voice of that kind yet, so it uses your device's own voice and shows no melody graph. Full credits are at the bottom of this page.</p>
+  </details>
+  <details>
    <summary>Which browsers work?</summary>
    <p>Chrome and Edge on a computer or Android phone, and Safari on iPhone, iPad and Mac. Firefox has no speech recognition, so you can listen to the sentences there but not be scored.</p>
   </details>
@@ -173,9 +185,31 @@
    <p>Your reading is recorded only in this page's memory, so you can play it back next to the native voice, and it is thrown away when you go to the next sentence or try again. This site never receives, saves or uploads your voice. The speech recognition is done by your browser: Chrome and Edge send the audio to Google's or Microsoft's speech service to turn it into text, and Safari may send it to Apple. Your best scores and weakest sounds are saved only on your own device.</p>
   </details>
  </section>
+ <section id="credits" class="info-sec credits">
+  <h2>Voices and credits</h2>
+  <p>The native model recordings for German, American English and Spanish were generated in advance, on the author's computer, with the open-source Piper text-to-speech engine. Only the resulting audio is published on this site; no voice model or software is distributed. Every voice used was trained only on recordings released into the public domain (CC0).</p>
+  <ul>
+   <li><strong>German: "Thorsten" (medium)</strong>, trained on the <a href="https://github.com/thorstenMueller/Thorsten-Voice" rel="noopener">Thorsten-Voice</a> dataset by Thorsten Müller (CC0 1.0).</li>
+   <li><strong>English (US): "Mike" (medium)</strong>, trained on the "mike" dataset of the <a href="https://github.com/OHF-Voice/voice-datasets" rel="noopener">Nabu Casa / Open Home Foundation voice datasets</a> (CC0 1.0).</li>
+   <li><strong>Spanish (Spain): "Davefx" (medium)</strong>, trained on the "dave" dataset of the <a href="https://github.com/OHF-Voice/voice-datasets" rel="noopener">Nabu Casa / Open Home Foundation voice datasets</a> (CC0 1.0).</li>
+   <li>All three were fine-tuned from the "rdh" base voice, trained on the <a href="https://github.com/r-dh/dutch-vl-tts" rel="noopener">dutch-vl-tts</a> dataset (CC0 1.0).</li>
+   <li>Voice models from <a href="https://huggingface.co/rhasspy/piper-voices" rel="noopener">rhasspy/piper-voices</a>, MIT License (notice below). Audio generated with <a href="https://github.com/OHF-Voice/piper1-gpl" rel="noopener">Piper</a> and <a href="https://github.com/espeak-ng/espeak-ng" rel="noopener">eSpeak NG</a> (both GPL-3.0), used offline only.</li>
+  </ul>
+  <details>
+   <summary>MIT License notice for the Piper voice models</summary>
+   <pre class="license">Copyright (c) 2022 Michael Hansen
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+  </details>
+  <p class="muted">French uses your device's built-in voice: no French voice trained only on public-domain recordings exists yet. Sentences, tips, code and design of this page: Anthony Skolozdrzyk-Ardouin.</p>
+ </section>
  <aside class="disclaimer" aria-labelledby="disclaimer-title">
   <h2 id="disclaimer-title">Free tool &amp; disclaimer</h2>
-  <p>This tool is provided free of charge for general informational and educational purposes only. It is offered "as is", without warranty of any kind, and does not constitute professional or language-teaching advice. Scores come from your browser's speech recognition, depend on your device, microphone and surroundings, and may be wrong; you are solely responsible for how you use the results. To the fullest extent permitted by law, the author accepts no liability for any loss or damage arising from use of this tool. This is an independent personal initiative by Anthony Skolozdrzyk-Ardouin; it is not affiliated with, endorsed by, or representative of any current or former employer. Your reading is recorded only in the page's memory for playback and is discarded when you move on; this site never receives, saves or uploads your voice. Speech recognition is provided by your browser, which may send the audio to its vendor's speech service (Google, Microsoft or Apple) under that vendor's terms. Your best scores and weakest sounds are saved only on your own device. Anonymous usage analytics (Google Analytics) are collected on this site.</p>
+  <p>This tool is provided free of charge for general informational and educational purposes only. It is offered "as is", without warranty of any kind, and does not constitute professional or language-teaching advice. The native model is a computer-generated voice and may occasionally mispronounce or misplace a stress. Scores come from your browser's speech recognition, depend on your device, microphone and surroundings, and may be wrong; you are solely responsible for how you use the results. To the fullest extent permitted by law, the author accepts no liability for any loss or damage arising from use of this tool. This is an independent personal initiative by Anthony Skolozdrzyk-Ardouin; it is not affiliated with, endorsed by, or representative of any current or former employer. Your reading is recorded only in the page's memory for playback and is discarded when you move on; this site never receives, saves or uploads your voice. Speech recognition is provided by your browser, which may send the audio to its vendor's speech service (Google, Microsoft or Apple) under that vendor's terms. Your best scores and weakest sounds are saved only on your own device. Anonymous usage analytics (Google Analytics) are collected on this site.</p>
  </aside>
  <footer class="info-foot">
   <p>&copy; <span id="year">2026</span> Anthony Skolozdrzyk-Ardouin. Free tool for free use.</p>
@@ -212,6 +246,7 @@
 </dialog>
 
 <script src="score.js"></script>
+<script src="melody.js"></script>
 <script src="rules.js"></script>
 <script src="sentences.js"></script>
 <script src="tool.js"></script>

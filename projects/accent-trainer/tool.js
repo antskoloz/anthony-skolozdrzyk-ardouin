@@ -41,15 +41,144 @@
     // Prefer a local voice; Google/Microsoft "online" voices are fine too.
     vs.sort(function (a, b) { return (b.localService ? 1 : 0) - (a.localService ? 1 : 0); });
     voice = vs[0] || null;
-    $('listenRow').hidden = !voice;
-    $('tapHint').textContent = voice ? 'Tap a word to hear it. Underlined words carry this sentence\u2019s accent point.' : 'Underlined words carry this sentence\u2019s accent point. (No ' + L().label + ' voice on this device, so Listen is hidden.)';
+    refreshSayUI();
+  }
+
+  // ---- native recordings (ADR-017): computer-generated native voice for de, en, es; browser voice otherwise ----
+  var M = window.AccentMelody;
+  var nat = { idx: {}, audio: null, timer: null, cache: {} };
+  function loadNativeIndex(lang) {
+    if (nat.idx[lang] !== undefined) return Promise.resolve(nat.idx[lang]);
+    nat.idx[lang] = null;
+    return fetch('native/' + lang + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (j) { nat.idx[lang] = j; return j; });
+  }
+  // nat is set up after the first pickVoice() call, hence the guard
+  function nativeItem() { var j = nat && nat.idx[set.lang]; return j && cur && j.items[cur.id] || null; }
+  function nativeUrl() { return 'native/' + set.lang + '/' + cur.id + '.mp3'; }
+  function canSay() { return !!nativeItem() || !!voice; }
+  function refreshSayUI() {
+    var ok = canSay();
+    $('listenRow').hidden = !ok;
+    $('natBtn').hidden = !ok; $('cmpBtn').hidden = !ok;
+    $('tapHint').textContent = ok ? 'Tap a word to hear it. Underlined words carry this sentence\u2019s accent point.' : 'Underlined words carry this sentence\u2019s accent point. (No ' + L().label + ' voice on this device, so Listen is hidden.)';
+  }
+  function stopNative() { clearTimeout(nat.timer); if (nat.audio) { nat.audio.onended = null; nat.audio.pause(); } }
+  function playNative(rate, from, to, onend) {
+    if (listening || media.rec) return;
+    if (synth) synth.cancel();
+    stopPlayback(); stopNative();
+    var a = nat.audio && nat.audio.dataset.src === nativeUrl() ? nat.audio : null;
+    if (!a) { a = new Audio(nativeUrl()); a.dataset.src = nativeUrl(); a.preload = 'auto'; nat.audio = a; }
+    a.playbackRate = rate || 1;
+    if ('preservesPitch' in a) a.preservesPitch = true;
+    try { a.currentTime = from || 0; } catch (e) { /* not loaded yet: starts at 0 */ }
+    var done = function () { clearTimeout(nat.timer); a.onended = null; if (onend) onend(); };
+    a.onended = done;
+    if (to) nat.timer = setTimeout(function () { a.pause(); done(); }, Math.max(50, (to - (from || 0)) / (rate || 1) * 1000));
+    a.play().catch(function () { /* the recording failed: fall back to the browser voice */ var it = nativeItem(); if (it && voice) speak(cur.text, rate, onend); });
+  }
+  // Whole sentence, or one word (index among the scored words): native recording first, browser voice otherwise.
+  function sayAll(rate, onend) { if (nativeItem()) playNative(rate, 0, 0, onend); else speak(cur.text, rate === 1 ? 0.95 : 0.7, onend); }
+  function sayWord(i, text) {
+    var it = nativeItem();
+    if (it && it.w[i]) playNative(0.85, Math.max(0, it.w[i][0] - 0.03), it.w[i][1] + 0.06);
+    else speak(text, 0.8);
+  }
+
+  // ---- melody graph (ADR-017) ----
+  var mel = { id: null, native: null, you: null, ok: null };
+  function decode(buf) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return Promise.reject(new Error('no audio'));
+    var ac = new AC();
+    return new Promise(function (res, rej) { var p = ac.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); })
+      .then(function (a) { if (ac.close) ac.close(); return { data: a.getChannelData(0), sr: a.sampleRate }; }, function (e) { if (ac.close) ac.close(); throw e; });
+  }
+  function nativeAnalysis() {
+    var id = cur.id, lang = set.lang;
+    if (nat.cache[id]) return Promise.resolve(nat.cache[id]);
+    return fetch(nativeUrl()).then(function (r) { if (!r.ok) throw new Error('missing'); return r.arrayBuffer(); }).then(decode).then(function (a) {
+      var c = M.nativeAnalysis(a.data, a.sr); c.lang = lang; nat.cache[id] = c; return c;
+    });
+  }
+  function showMelody() {
+    var box = $('melody');
+    mel = { id: cur.id, native: null, you: null, ok: null };
+    loadNativeIndex(set.lang).then(function () {
+      refreshSayUI();
+      var it = nativeItem();
+      if (!it) {
+        box.hidden = set.lang !== 'fr';
+        $('melSvg').innerHTML = ''; $('melWords').innerHTML = '';
+        $('melNote').textContent = set.lang === 'fr' ? 'No melody graph for French yet: there is no fully free French voice to use as the native model.' : '';
+        box.classList.add('empty');
+        return;
+      }
+      box.hidden = false; box.classList.remove('empty');
+      $('melNote').textContent = 'Loading the native melody\u2026';
+      var id = cur.id;
+      nativeAnalysis().then(function (c) {
+        if (!cur || cur.id !== id) return;
+        mel.native = c.semis;
+        $('melNote').textContent = 'Green: the native melody (pitch going up and down). Read the sentence to see yours in red, word by word.';
+        drawMelody();
+      }).catch(function () { if (cur && cur.id === id) { box.hidden = true; } });
+    });
+  }
+  function drawMelody() {
+    var it = nativeItem(), svg = $('melSvg'), row = $('melWords');
+    if (!it || !mel.native) return;
+    var n = mel.native.length, W = 1000, H = 200, pad = 10;
+    var X = function (f) { return (f / Math.max(1, n - 1)) * W; };
+    var Y = function (s) { var c = Math.max(-8, Math.min(8, s)); return pad + (H - 2 * pad) * (1 - (c + 8) / 16); };
+    var html = '';
+    it.w.forEach(function (p, i) {
+      var x0 = X(p[0] / M.HOP), x1 = X(p[1] / M.HOP);
+      if (i % 2 === 0) html += '<rect class="band" x="' + x0.toFixed(1) + '" y="0" width="' + Math.max(1, x1 - x0).toFixed(1) + '" height="' + H + '"/>';
+    });
+    html += '<line class="mid" x1="0" x2="' + W + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+    var path = function (c, cls) {
+      var d = '', on = false;
+      for (var f = 0; f < c.length && f < n; f++) {
+        if (Number.isNaN(c[f])) { on = false; continue; }
+        d += (on ? 'L' : 'M') + X(f).toFixed(1) + ' ' + Y(c[f]).toFixed(1); on = true;
+      }
+      return d ? '<path class="' + cls + '" d="' + d + '"/>' : '';
+    };
+    html += path(mel.native, 'cn');
+    if (mel.you) html += path(mel.you, 'cy');
+    svg.innerHTML = html;
+    var words = cur.text.split(/\s+/).filter(function (w) { return S.wordTokens(w, set.lang).length; });
+    row.innerHTML = '';
+    it.w.forEach(function (p, i) {
+      var sp = document.createElement('span');
+      var l = X(p[0] / M.HOP) / W * 100, r = X(p[1] / M.HOP) / W * 100;
+      sp.style.left = l + '%'; sp.style.width = Math.max(2, r - l) + '%';
+      sp.textContent = speakable(words[i] || '');
+      sp.title = sp.textContent;
+      if (mel.ok) sp.className = mel.ok[i] ? 'ok' : 'no';
+      row.appendChild(sp);
+    });
+    $('melKeyYou').hidden = !mel.you;
+  }
+  function melodyFromTake(data, sr) {
+    var id = cur.id;
+    if (!nativeItem()) return;
+    nativeAnalysis().then(function (c) {
+      if (!cur || cur.id !== id) return;
+      var r = M.compare(null, 0, data, sr, c);
+      mel.native = r.native; mel.you = r.you;
+      $('melNote').textContent = 'Green: native. Red: you, lined up word by word. Look where the green line rises or peaks: that is the stress. Words are coloured by your score.';
+      drawMelody();
+    }).catch(function () { /* no native recording: no graph */ });
   }
   if (synth) { pickVoice(); synth.addEventListener ? synth.addEventListener('voiceschanged', pickVoice) : (synth.onvoiceschanged = pickVoice); }
 
   function speak(text, rate, onend) {
     if (!synth || !voice || listening || media.rec) return;
     synth.cancel();
-    stopPlayback();
+    stopPlayback(); stopNative();
     var u = new SpeechSynthesisUtterance(text);
     u.voice = voice; u.lang = voice.lang; u.rate = rate || 0.95;
     if (onend) { var done = false; u.onend = u.onerror = function () { if (!done) { done = true; onend(); } }; }
@@ -103,7 +232,7 @@
         for (var j = i * step; j < Math.min(data.length, (i + 1) * step); j++) { var v = Math.abs(data[j]); if (v > m) m = v; }
         peaks.push(m); if (m > peak) peak = m;
       }
-      return { peak: peak, peaks: peaks };
+      return { peak: peak, peaks: peaks, data: audio.getChannelData(0), sr: audio.sampleRate };
     }).catch(function () { return { peak: 1, peaks: null }; }).then(function (r) { if (ac.close) ac.close(); return r; });
   }
 
@@ -123,7 +252,7 @@
   function stopPlayback() { if (media.audio) { media.audio.pause(); media.audio = null; } }
   function playYou() {
     if (!media.url) return;
-    stopPlayback();
+    stopPlayback(); stopNative();
     if (synth) synth.cancel();
     media.audio = new Audio(media.url);
     media.audio.play().catch(function () { /* playback blocked: the visitor can tap again */ });
@@ -149,9 +278,10 @@
       }
       if (media.url) URL.revokeObjectURL(media.url);
       media.url = URL.createObjectURL(blob); media.peaks = a.peaks;
-      $('youBtn').disabled = false; $('cmpBtn').disabled = !voice;
+      $('youBtn').disabled = false; $('cmpBtn').disabled = !canSay();
       drawWave();
-      note(voice ? 'Press Compare: the native voice, then you. Listen for the red words.' : 'Press You to hear yourself.');
+      if (a.data) melodyFromTake(a.data, a.sr);
+      note(canSay() ? 'Press Compare: the native voice, then you. Listen for the red words.' : 'Press You to hear yourself.');
     });
   }
 
@@ -170,9 +300,9 @@
   function renderCompare() {
     var sep = set.rec === 'separate' && canRecord;
     $('recBtn').hidden = !sep;
-    $('natBtn').hidden = !voice;
-    $('cmpBtn').hidden = !voice;
-    if (!canRecord) note('This browser can\u2019t record the microphone' + (voice ? ', but you can still listen to the native voice.' : '.'));
+    $('natBtn').hidden = !canSay();
+    $('cmpBtn').hidden = !canSay();
+    if (!canRecord) note('This browser can\u2019t record the microphone' + (canSay() ? ', but you can still listen to the native voice.' : '.'));
   }
 
   function toggleSeparateRecording() {
@@ -224,6 +354,7 @@
     var box = $('sentence');
     box.innerHTML = '';
     box.lang = Lg.locale;
+    var wi = 0;
     cur.text.split(/\s+/).forEach(function (w, i) {
       if (i) box.appendChild(document.createTextNode(' '));
       var sp = document.createElement('span');
@@ -232,8 +363,10 @@
       sp.tabIndex = 0;
       sp.setAttribute('role', 'button');
       sp.dataset.word = w;
+      if (S.wordTokens(w, set.lang).length) sp.dataset.idx = wi++;
       box.appendChild(sp);
     });
+    showMelody();
     $('result').hidden = true;
     $('againBtn').hidden = true;
     clearRecording();
@@ -347,6 +480,8 @@
       if (w) sp.classList.add(w.ok ? 'ok' : 'no');
     });
 
+    mel.ok = r.words.map(function (w) { return w.ok; });
+    drawMelody();
     var sc = $('score');
     sc.textContent = r.score;
     sc.className = 'score-big ' + band.id;
@@ -398,7 +533,7 @@
     card.className = 'tip';
     var word = speakable(w.text);
     card.innerHTML = '<h3><span lang="' + Lg.locale + '">' + esc(word) + '</span>' + (ipa ? ' <span class="ipa">' + esc(ipa) + '</span>' : '') +
-      (voice ? ' <button type="button" class="tb lt" data-say="' + esc(word) + '" aria-label="Hear ' + esc(word) + '">\u25b6 Hear it</button>' : '') + '</h3>' +
+      (canSay() ? ' <button type="button" class="tb lt" data-say="' + esc(word) + '" data-idx="' + w.idx + '" aria-label="Hear ' + esc(word) + '">\u25b6 Hear it</button>' : '') + '</h3>' +
       '<p class="heard">' + (w.heard ? 'We heard: \u201c' + esc(w.heard) + '\u201d' : 'Not heard') + '</p>' +
       '<p class="issue">' + esc(issue) + '</p><p class="how">' + esc(how) + '</p>';
     return card;
@@ -463,16 +598,16 @@
   $('micBtn').addEventListener('click', function () { if (listening) stopListening(); else startListening(); });
   $('nextBtn').addEventListener('click', function () { stopListening(); nextSentence(); });
   $('againBtn').addEventListener('click', function () { showSentence(); startListening(); });
-  $('listenBtn').addEventListener('click', function () { speak(cur.text, 0.95); });
-  $('slowBtn').addEventListener('click', function () { speak(cur.text, 0.7); });
-  $('sentence').addEventListener('click', function (e) { var w = e.target.closest('.w'); if (w) speak(speakable(w.dataset.word), 0.8); });
-  $('sentence').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('w')) { e.preventDefault(); speak(speakable(e.target.dataset.word), 0.8); } });
-  $('natBtn').addEventListener('click', function () { speak(cur.text, 0.95); });
+  $('listenBtn').addEventListener('click', function () { sayAll(1); });
+  $('slowBtn').addEventListener('click', function () { sayAll(0.75); });
+  $('sentence').addEventListener('click', function (e) { var w = e.target.closest('.w'); if (w) sayWord(+w.dataset.idx, speakable(w.dataset.word)); });
+  $('sentence').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('w')) { e.preventDefault(); sayWord(+e.target.dataset.idx, speakable(e.target.dataset.word)); } });
+  $('natBtn').addEventListener('click', function () { sayAll(1); });
   $('youBtn').addEventListener('click', playYou);
-  $('cmpBtn').addEventListener('click', function () { speak(cur.text, 0.95, function () { setTimeout(playYou, 350); }); });
+  $('cmpBtn').addEventListener('click', function () { sayAll(1, function () { setTimeout(playYou, 350); }); });
   $('recBtn').addEventListener('click', toggleSeparateRecording);
   window.addEventListener('resize', function () { if (media.peaks) drawWave(); });
-  $('tips').addEventListener('click', function (e) { var b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say, 0.75); });
+  $('tips').addEventListener('click', function (e) { var b = e.target.closest('[data-say]'); if (b) sayWord(+b.dataset.idx, b.dataset.say); });
 
   var head = $('head');
   function closeMenu() { head.classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); }

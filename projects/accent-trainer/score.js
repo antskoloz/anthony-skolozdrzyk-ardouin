@@ -82,7 +82,7 @@
   }
 
   // Score one reading. alternatives: the recogniser's transcripts, best first.
-  // Returns { words: [{ text, ok, heard, focus }], score: 0–100, alt: index of the alternative used }.
+  // Returns { words: [{ text, ok, heard, focus, idx }], score: 0–100, alt: index of the alternative used }.
   function assess(sentence, alternatives, lang, focusWords) {
     var display = String(sentence).split(/\s+/).filter(Boolean).map(function (w) {
       var toks = wordTokens(w, lang);
@@ -96,13 +96,13 @@
     alts.forEach(function (alt, ai) {
       var al = align(flat, keyTokens(alt, lang));
       var p = 0, okCount = 0;
-      var words = display.map(function (w) {
+      var words = display.map(function (w, wi) {
         var parts = al.slice(p, p + w.toks.length);
         p += w.toks.length;
         var ok = parts.every(function (x) { return x.ok; });
         if (ok) okCount++;
         var heard = ok ? '' : parts.filter(function (x) { return !x.ok && x.heard; }).map(function (x) { return x.heard; }).join(' ');
-        return { text: w.text, ok: ok, heard: heard, focus: w.focus };
+        return { text: w.text, ok: ok, heard: heard, focus: w.focus, idx: wi };
       });
       if (okCount > bestOk) { bestOk = okCount; bestRes = words; bestAlt = ai; }
     });

@@ -13,3 +13,7 @@ dist/
 /decisions.md
 /specs/
 seo-data/
+
+# Accent Trainer voice generator: downloaded voices and local venv (ADR-017)
+scripts/accent-native/.cache/
+scripts/accent-native/.venv/

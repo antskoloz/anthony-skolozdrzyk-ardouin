@@ -4,6 +4,7 @@ Side project on anthonysko.com (not part of the business-tools grid): read sente
 
 - Live: https://anthonysko.com/projects/accent-trainer/
 - Behavior: `specs/free-tools.md` → "Side project — Accent Trainer"; decision: `decisions.md` ADR-015 (both local-only docs, ADR-008).
-- Static vanilla folder (no build): `index.html`, `tool.css`, `tool.js` (page), `score.js` (normalise, align, score: pure functions), `rules.js` (spelling-rule tips), `sentences.js` (the sentence bank; format explained at its top), `share.js`, `favicon.svg`.
-- Tests: `node projects/accent-trainer/score.test.mjs` (scoring, rule examples, sentence-bank checks).
+- Static vanilla folder (no build): `index.html`, `tool.css`, `tool.js` (page), `score.js` (normalise, align, score: pure functions), `rules.js` (spelling-rule tips), `sentences.js` (the sentence bank; format explained at its top), `melody.js` (pitch, MFCC, DTW for the melody graph), `share.js`, `favicon.svg`.
+- `native/`: computer-generated native recordings for de/en/es and per-word timings (ADR-017), made by `scripts/accent-native/make_native.py`; voices and licences in `CREDITS.md`. Regenerate after changing a de/en/es sentence.
+- Tests: `node projects/accent-trainer/score.test.mjs` (scoring, rule examples, sentence-bank checks) and `node projects/accent-trainer/melody.test.mjs` (pitch, MFCC, DTW).
 - Exceptions to the free-tool contract: on-device `localStorage` (`at-set`, `at-best`, `at-feat`), speech recognition by the browser (Chrome/Edge send audio to Google/Microsoft, Safari may send it to Apple; this site never receives it), Instagram button in the share bar.
