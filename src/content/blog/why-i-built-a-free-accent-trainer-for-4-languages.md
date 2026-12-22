@@ -30,13 +30,9 @@ What I wanted to fix were the specific sounds that change meaning or make a nati
 
 It took me a while to see the difference. For years I practised by imitating, without any honest feedback. Friends and colleagues are polite: they understand you from context and nod along. You only notice the problem when context isn't there, on the phone, in a noisy room, or with someone who isn't used to foreign speakers.
 
-<!-- ANTHONY: add a real moment here, e.g. a word you were not understood on, in which language, and how you noticed -->
-
 ## What changed when my children became bilingual
 
 My children are growing up bilingual, and watching them made the point for me. They don't think about sounds; they just produce them, because they heard them from the start. I had to learn the same sounds as an adult, consciously, one by one.
-
-<!-- ANTHONY: optional, which languages your children speak and one short real example of them correcting your pronunciation -->
 
 It also changed what I wanted from practice. Children get thousands of hours of native input and instant correction. Adults get a textbook and a few minutes a week. I wanted something closer to the first: lots of short repetitions, focused on the sounds that matter, with feedback right after each try.
 
