@@ -1,6 +1,6 @@
 # Piano Sight-Reading Trainer
 
-Side project on anthonysko.com (not part of the business-tools grid): read 29 real public-domain pieces or random phrases at four levels on the treble (G) and bass (F) clef and play them on a piano; every note is checked through MIDI, the microphone or the on-screen 88-key keyboard.
+Side project on anthonysko.com (not part of the business-tools grid): read 30 real public-domain pieces or random phrases at four levels on the treble (G) and bass (F) clef and play them on a piano; every note is checked through MIDI, the microphone or the on-screen 88-key keyboard.
 
 - Live: https://anthonysko.com/projects/piano-reader/
 - Behavior: `specs/free-tools.md` → "Side project"; decisions: `decisions.md` ADR-012, ADR-013, ADR-014 (both local-only docs, ADR-008).

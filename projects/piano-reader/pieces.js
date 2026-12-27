@@ -6,6 +6,7 @@
 //   duration w h q e s (whole, half, quarter, eighth, sixteenth), t = eighth-note triplet, "." = dotted
 //   "##" = double sharp; "~" after the duration = tied to the same note before it (drawn, not played again)
 //   "<" / ">" = the next notes of the bar are written on the bass / treble staff (the hand stays the same)
+//   "^" = the left hand's staff has a treble clef for this bar; "(E5)" = grace note, played just before the next note
 //   x + duration = empty space, nothing drawn (used in second voices)
 //   rest   r + duration (rq, rh., ...); chord: pitches joined with "+" (B3+D4+F#4h)
 // ch = chords for the simplified left hand, one group per bar ("C G" splits the bar evenly,
@@ -164,6 +165,10 @@ window.CT_PIECES = (function () {
     { id: 'minuet-in-g', t: 'Minuet in G', by: 'Christian Petzold, BWV Anh. 114 (1725)', g: 3, sig: 1, ts: [3, 4],
       rh: 'D5q G4e A4e B4e C5e | D5q G4q G4q | E5q C5e D5e E5e F#5e | G5q G4q G4q | C5q D5e C5e B4e A4e | B4q C5e B4e A4e G4e | F#4q G4e A4e B4e G4e | A4h. | D5q G4e A4e B4e C5e | D5q G4q G4q | E5q C5e D5e E5e F#5e | G5q G4q G4q | C5q D5e C5e B4e A4e | B4q C5e B4e A4e G4e | A4q B4e A4e G4e F#4e | G4h.',
       lh: 'G3h A3q | B3h. | C4h. | B3h. | A3h. | G3h. | D4q B3q G3q | D4q D3e C4e B3e A3e | B3h A3q | G3h. | C4h. | B3h. | A3h. | G3h. | D4q D3q F#3q | G3h. ' },
+    { id: 'hummel-ecossaise', t: 'Écossaise in C', by: 'Johann Nepomuk Hummel, Op. 52 No. 5', g: 3, sig: 0, ts: [2, 4],
+      rh: 'C5e E5e C5e E5e | G5e E5e C5e G4e | A4e C5e B4e D5e | C5e E5e G5e re | C5e E5e C5e E5e | G5e E5e C5e G4e | A4e C5e B4e D5e | C5q rq | C6q B5e C6e | A5q A5q | G5e A5e G5e F5e | E5q C5e re | D5q G5e re | E5q G5e re | (E5) D5e C5e D5e E5e | C5q rq',
+      lh: 'C4+E4q C4+E4q | C4+E4h | F3+F4q G3+D4+F4q | C4+E4q rq | C4+E4q C4+E4q | C4+E4h | F3+F4q G3+D4+F4q | C4+E4q rq | ^ E4e G4e E4e G4e | ^ F4e A4e F4e A4e | ^ D4e G4e D4e G4e | ^ E4e G4e E4e G4e | ^ F4e G4e F4e G4e | ^ E4e G4e E4e G4e | B3e F4e B3e F4e | C4+E4q rq',
+      lh2: 'xh | xh | xh | xh | xh | xh | xh | xh | ^ C4h | ^ C4h | ^ B3q B3q | ^ C4q. re | ^ B3h | ^ C4h | G3q G3q | xh', note: 'complete, both hands as written; bars 1–8 and 9–16 are each repeated in the score' },
     { id: 'fur-elise', t: 'Für Elise (opening)', by: 'Ludwig van Beethoven, WoO 59 (1810)', g: 3, sig: 0, ts: [3, 8],
       rh: 'rq E5s D#5s | E5s D#5s E5s B4s D5s C5s | A4e rs C4s E4s A4s | B4e rs E4s G#4s B4s | C5e rs E4s E5s D#5s | E5s D#5s E5s B4s D5s C5s | A4e rs C4s E4s A4s | B4e rs E4s C5s B4s | A4q.',
       lh: 'rq. | rq. | A2s E3s A3s rs re | E2s E3s G#3s rs re | A2s E3s A3s rs re | rq. | A2s E3s A3s rs re | E2s E3s G#3s rs re | A2s E3s A3s rs re', note: 'left hand as written' },

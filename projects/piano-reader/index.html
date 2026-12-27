@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free Piano Sight-Reading Trainer: Treble &amp; Bass Clef</title>
-<meta name="description" content="Free piano sight-reading trainer: play 29 real public-domain pieces or random phrases at 4 levels on the treble (G) and bass (F) clef and play them on your piano. It checks every note through MIDI or your phone's microphone and drills your weakest notes. No sign-up.">
+<meta name="description" content="Free piano sight-reading trainer: play 30 real public-domain pieces or random phrases at 4 levels on the treble (G) and bass (F) clef and play them on your piano. It checks every note through MIDI or your phone's microphone and drills your weakest notes. No sign-up.">
 <meta name="author" content="Anthony Skolozdrzyk-Ardouin">
 <meta name="robots" content="index, follow">
 <!-- Google tag (gtag.js) -->
@@ -40,7 +40,7 @@
   "@type": "WebApplication",
   "name": "Piano Sight-Reading Trainer",
   "url": "https://anthonysko.com/projects/piano-reader/",
-  "description": "Free piano sight-reading trainer: 29 public-domain pieces and random phrases at four levels on the treble and bass clef, checked note by note through MIDI, the microphone or an on-screen 88-key keyboard.",
+  "description": "Free piano sight-reading trainer: 30 public-domain pieces and random phrases at four levels on the treble and bass clef, checked note by note through MIDI, the microphone or an on-screen 88-key keyboard.",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Any (web browser)",
   "isAccessibleForFree": true,
@@ -55,7 +55,7 @@
   "mainEntity": [
     { "@type": "Question", "name": "How does the trainer know what I played?", "acceptedAnswer": { "@type": "Answer", "text": "Connect a digital piano with a USB or MIDI cable and press MIDI, and the trainer reads every key exactly. Without a cable, press Microphone and it listens to your piano and works out the note from the sound. You can also tap the keys on screen." } },
     { "@type": "Question", "name": "Does it work on iPhone?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. In Safari, press Microphone and play one note at a time, because iPhone browsers have no MIDI. To use MIDI on iPhone, install the free MIDIWeb Browser app (iOS 17.6 or later), open anthonysko.com/projects/piano-reader in it, connect your piano with a Lightning or USB-C adapter, then press MIDI. On a computer or an Android phone, Chrome and Edge read MIDI directly." } },
-    { "@type": "Question", "name": "Which real pieces are included?", "acceptedAnswer": { "@type": "Answer", "text": "29 public-domain pieces in three groups: beginner tunes such as Ode to Joy, Frère Jacques and Jingle Bells; intermediate pieces such as Greensleeves, Canon in D and Silent Night; and classical piano, with the complete first movement of the Moonlight Sonata and openings such as Für Elise, Minuet in G and Bach\u0027s Prelude in C. The melodies follow the originals, some transposed to an easier key or shortened to the opening; where the original left hand is too hard, it is replaced by a simple accompaniment on the same chords." } },
+    { "@type": "Question", "name": "Which real pieces are included?", "acceptedAnswer": { "@type": "Answer", "text": "30 public-domain pieces in three groups: beginner tunes such as Ode to Joy, Frère Jacques and Jingle Bells; intermediate pieces such as Greensleeves, Canon in D and Silent Night; and classical piano, with the complete first movement of the Moonlight Sonata, Hummel's Écossaise in C and openings such as Für Elise, Minuet in G and Bach\u0027s Prelude in C. The melodies follow the originals, some transposed to an easier key or shortened to the opening; where the original left hand is too hard, it is replaced by a simple accompaniment on the same chords." } },
     { "@type": "Question", "name": "What is the difference between the treble clef and the bass clef?", "acceptedAnswer": { "@type": "Answer", "text": "The treble or G clef curls around the G line and is usually read by the right hand; the bass or F clef has two dots around the F line and is usually read by the left hand. The same position on the staff means a different note in each clef, which is why both need practice." } },
     { "@type": "Question", "name": "How should I practise with it?", "acceptedAnswer": { "@type": "Answer", "text": "Start with a beginner piece, or Random phrases at level 1, one hand at a time. Repeat the same music until it is fluent to build muscle memory, then press New phrase to sight-read music you have never seen. Move to both hands and the next level when you get most notes right first time." } },
     { "@type": "Question", "name": "Is my playing recorded or my data stored?", "acceptedAnswer": { "@type": "Answer", "text": "No recording is made. Microphone sound is analysed in your browser and never stored or sent. Your settings, weakest notes and best scores are saved only on your own device so the trainer can adapt, and you can reset them in Settings." } }
@@ -132,7 +132,7 @@
   </section>
  <section id="methodology" class="info-sec">
     <h2>How it works</h2>
-    <p><strong>Real pieces.</strong> 29 melodies in the public domain (traditional tunes, and composers who died more than 70 years ago), typed in note by note. Some are transposed to an easier key or shortened to their opening, as noted above the music. Where the original left hand is too hard for practice, the left hand plays a simple accompaniment on the piece's chords; the pieces marked "left hand as written" keep the original.</p>
+    <p><strong>Real pieces.</strong> 30 melodies in the public domain (traditional tunes, and composers who died more than 70 years ago), typed in note by note. Some are transposed to an easier key or shortened to their opening, as noted above the music. Where the original left hand is too hard for practice, the left hand plays a simple accompaniment on the piece's chords; the pieces marked "left hand as written" keep the original.</p>
     <p><strong>Random phrases.</strong> Each phrase is 8 bars built on common chord progressions such as I–V–vi–IV and ending with a cadence on the home chord. The right-hand melody moves mostly by step, lands on a note of the chord on the strong beats and ends on the home note; the left hand plays the same chords on the F clef. Four levels: <b>1</b> C major, 4/4, quarter to whole notes on the staff, left-hand roots; <b>2</b> C, G or F major, 3/4 too, eighth notes, one ledger line, root and fifth; <b>3</b> up to two sharps or flats, 2/4 too, dotted rhythms, two ledger lines, broken chords; <b>4</b> up to four sharps or flats, 6/8 too, sixteenths, chromatic notes, two-note chords, block and broken chords. Long music is shown a few bars at a time and moves on as you play.</p>
     <p><strong>Checking your playing.</strong> With MIDI, each key you press arrives as an exact note number and is compared with the note on the staff. With the microphone, the trainer finds the pitch of the sound by autocorrelation (it looks for the repeating period of the wave) and waits until the same note is heard on three readings in a row; because a piano's overtones can fool this by an octave, microphone mode accepts the right note in any octave.</p>
     <div class="formula">note number = 69 + 12 × log₂(frequency ÷ 440 Hz)      (A4 = 440 Hz = note 69, middle C = note 60)</div>
@@ -160,7 +160,7 @@
     </details>
     <details>
       <summary>Which real pieces are included?</summary>
-      <p>29 public-domain pieces in three groups: beginner tunes such as Ode to Joy, Frère Jacques and Jingle Bells; intermediate pieces such as Greensleeves, Canon in D and Silent Night; and classical piano, with the complete first movement of the Moonlight Sonata and openings such as Für Elise, Minuet in G and Bach's Prelude in C. The melodies follow the originals, some transposed to an easier key or shortened to the opening; where the original left hand is too hard, it is replaced by a simple accompaniment on the same chords.</p>
+      <p>30 public-domain pieces in three groups: beginner tunes such as Ode to Joy, Frère Jacques and Jingle Bells; intermediate pieces such as Greensleeves, Canon in D and Silent Night; and classical piano, with the complete first movement of the Moonlight Sonata, Hummel's Écossaise in C and openings such as Für Elise, Minuet in G and Bach's Prelude in C. The melodies follow the originals, some transposed to an easier key or shortened to the opening; where the original left hand is too hard, it is replaced by a simple accompaniment on the same chords.</p>
     </details>
     <details>
       <summary>What is the difference between the treble clef and the bass clef?</summary>
