@@ -51,7 +51,9 @@ const held=new Map(); // MIDI keys now down -> the port that reported them
 const name=(d,a=0)=>(S.names==='fr'?FR[d%7]:LET[d%7])+(a>1?'𝄪':a>0?'♯':a<-1?'𝄫':a<0?'♭':'')+(S.octave&&S.names==='en'?Math.floor(d/7):'');
 const nkey=t=>t.clef+':'+t.d+':'+t.a;
 const hands=()=>S.mode==='both'||S.mode==='grand'?['treble','bass']:[S.mode];
-const grand=()=>hands().length>1;
+// staves drawn: one per hand practised, plus the other staff when a hand's notes cross over to it
+const staves=()=>ph?.staves||hands();
+const grand=()=>staves().length>1;
 const curPiece=()=>PIECES.find(p=>p.id===S.piece)||PIECES[0];
 
 // ---------- single notes ----------
@@ -73,14 +75,29 @@ function chordOf(sym){ // "Am", "F#", "Bb", "Edim", "G7" -> root letter + accide
 }
 const DUR=[192,144,96,72,48,36,24,12];
 function restsFor(clef,tk,len,bar,out){for(const d of DUR)while(len>=d){out.push({clef,tk,dur:d,bar});tk+=d;len-=d}}
+// left hand alone: the chord notes [root, third, fifth] placed in the lower or upper half of the staff (st.half), split at
+// the middle line. A note that has no place in that half is replaced by another note of the chord.
+const MID=22; // D3, middle line of the bass staff
+function halfStaff(ch,st,style){
+ const up=st.half==='high',inHalf=d=>up?d>MID:d<MID,near=(l,f)=>l.reduce((a,b)=>f(b)<f(a)?b:a),all=[];
+ for(let d=st.lo;d<=st.hi;d++){const i=[0,2,4].indexOf(((d-ch.L)%7+7)%7);if(i>=0)all.push({d,a:ch.acc[i],i})}
+ if(style==='block'||style==='broken'){ // three neighbouring chord notes, as many as possible in this half
+  const v=[];for(let i=0;i+2<all.length;i++)v.push(all.slice(i,i+3));
+  const aim=up?(MID+st.hi)/2:(MID+st.lo)/2;
+  return near(v,t=>-10*t.filter(n=>inHalf(n.d)).length+Math.abs(t[1].d-aim));
+ }
+ const half=all.filter(n=>inHalf(n.d)),root=near(half,n=>(n.i===0?0:20)+Math.abs(n.d-MID)),rest=half.filter(n=>n!==root);
+ const fifth=rest.length?near(rest,n=>(n.i===2?0:20)+Math.abs(n.d-MID)):root;
+ return [root,fifth,fifth];
+}
 function lhSpan(ch,tk,len,style,comp,st,out,bar){
  if(!ch){restsFor('bass',tk,len,bar,out.rests);return}
+ if(style==='mix')style=bar%2?'broken':'block';
  let r=null;for(let d=st.lo;d<=st.lo+6;d++)if(d%7===ch.L)r=d;
  if(st.pr!==null&&r-st.pr>3&&r-7>=st.lo-2)r-=7;st.pr=r;
- const R={d:r,a:ch.acc[0]},T={d:r+2,a:ch.acc[1]},F={d:r+4,a:ch.acc[2]};
+ const [R,T,F]=st.half?halfStaff(ch,st,style):[{d:r,a:ch.acc[0]},{d:r+2,a:ch.acc[1]},{d:r+4,a:ch.acc[2]}];
  const add=(ns,o,dur)=>ns.forEach(n=>out.notes.push({clef:'bass',d:n.d,a:n.a,tk:tk+o,dur,bar}));
  const q=TQ;
- if(style==='mix')style=bar%2?'broken':'block';
  if(style==='root')add([R],0,len);
  else if(style==='block')add([R,T,F],0,len);
  else if(style==='roots5'){
@@ -124,31 +141,41 @@ function phraseScore(){
   }
  }
  if(H!=='treble'){ // left hand
-  const st={lo:Math.max(14,RNG.bass[S.level][0]),pr:null},style=S.lh==='auto'?L.lh:S.lh;
-  prog.forEach((deg,bar)=>{const Lr=(t+deg)%7;lhSpan({L:Lr,acc:[0,2,4].map(k=>sigAcc(sig,(Lr+k)%7))},bar*BL,BL,style,comp,st,sc,bar)});
+  const st={lo:Math.max(14,RNG.bass[S.level][0]),hi:Math.min(30,RNG.bass[S.level][1]),pr:null},style=S.lh==='auto'?L.lh:S.lh,first=Math.random()<.5;
+  prog.forEach((deg,bar)=>{if(H==='bass')st.half=(bar%4<2)===first?'low':'high';const Lr=(t+deg)%7;lhSpan({L:Lr,acc:[0,2,4].map(k=>sigAcc(sig,(Lr+k)%7))},bar*BL,BL,style,comp,st,sc,bar)});
  }
  return sc;
 }
 
 // ---------- real pieces ----------
-const TOK=/^(r|(?:[A-G][#b]?\d\+?)+)([whqest])(\.?)$/,DT={w:192,h:96,q:48,e:24,s:12,t:16};
-function parseVoice(str,clef,BL,sc,id){
+const TOK=/^([rx]|(?:[A-G](?:##|#|b)?\d\+?)+)([whqest])(\.?)(~?)$/,DT={w:192,h:96,q:48,e:24,s:12,t:16};
+// hand: 'treble' = right, 'bass' = left; v: 0 = the hand's first voice, 1 = its second voice
+function parseVoice(str,hand,BL,sc,id,v=0){
+ let prev=[];
  str.split('|').forEach((bs,bar)=>{
-  let tk=0;
+  let tk=0,clef=hand;
   bs.trim().split(/\s+/).filter(Boolean).forEach(tok=>{
+   if(tok==='<'||tok==='>'){clef=tok==='<'?'bass':'treble';return}
    const m=TOK.exec(tok);if(!m){console.warn('piece',id,'bad token',tok);return}
    const dur=DT[m[2]]*(m[3]?1.5:1),at=bar*BL+tk;
-   if(m[1]==='r')sc.rests.push({clef,tk:at,dur,bar});
-   else for(const p of m[1].matchAll(/([A-G])([#b]?)(\d)/g))sc.notes.push({clef,d:+p[3]*7+LET.indexOf(p[1]),a:p[2]==='#'?1:p[2]==='b'?-1:0,tk:at,dur,bar,tri:m[2]==='t'});
+   if(m[1]==='x'){tk+=dur;return}
+   if(m[1]==='r')sc.rests.push({clef,hand,v,tk:at,dur,bar});
+   else{
+    const now=[...m[1].matchAll(/([A-G])(##|#|b)?(\d)/g)].map(p=>({clef,hand,v,d:+p[3]*7+LET.indexOf(p[1]),a:p[2]==='##'?2:p[2]==='#'?1:p[2]==='b'?-1:0,tk:at,dur,bar,tri:m[2]==='t'}));
+    if(m[4])now.forEach(n=>{const f=prev.find(o=>o.d===n.d&&o.a===n.a&&o.tk+o.dur===n.tk);if(f){n.from=f;f.next=n}else console.warn('piece',id,'bar',bar+1,'tie without a note before it',tok)});
+    sc.notes.push(...now);prev=now;
+   }
    tk+=dur;
   });
-  if(tk!==BL)console.warn('piece',id,clef,'bar',bar+1,'has',tk/TQ,'beats, expected',BL/TQ);
+  if(tk!==BL)console.warn('piece',id,clef,'voice',v+1,'bar',bar+1,'has',tk/TQ,'beats, expected',BL/TQ);
  });
  return str.split('|').length;
 }
 function pieceScore(){
  const P=curPiece(),[tn,td]=P.ts,BL=tn*4/td*TQ,comp=td===8&&tn%3===0,sc={kind:'piece',piece:P,sig:P.sig,ts:P.ts,BL,notes:[],rests:[]};
  sc.nb=parseVoice(P.rh,'treble',BL,sc,P.id);
+ if(P.rh2)parseVoice(P.rh2,'treble',BL,sc,P.id,1);
+ if(P.lh2)parseVoice(P.lh2,'bass',BL,sc,P.id,1);
  if(P.lh)parseVoice(P.lh,'bass',BL,sc,P.id);
  else{
   const st={lo:17,pr:null},style=S.lh==='auto'?(tn===3&&!comp?'roots5':'roots5'):S.lh;
@@ -165,14 +192,22 @@ function pieceScore(){
 function newPhrase(){
  const sc=S.view==='single'?singleScore():S.view==='score'?phraseScore():pieceScore();
  const hs=hands();
- sc.notes=sc.notes.filter(n=>hs.includes(n.clef));sc.rests=sc.rests.filter(n=>hs.includes(n.clef));
+ const mine=n=>hs.includes(n.hand||n.clef);
+ sc.notes=sc.notes.filter(mine);sc.rests=sc.rests.filter(mine);
+ sc.staves=['treble','bass'].filter(c=>hs.includes(c)||sc.notes.some(n=>n.clef===c));
+ sc.wide=!!sc.piece?.rh2; // two voices need more room between the staves
  sc.notes.sort((a,b)=>a.tk-b.tk||a.d-b.d);
+ // two voices on one staff in a bar: the upper one gets its stems up, the others down
+ const rank=n=>(n.hand==='bass'?2:0)+(n.v||0),top={},low={};
+ sc.notes.forEach(n=>{const k=n.clef+n.bar,r=rank(n);top[k]=Math.min(top[k]??9,r);low[k]=Math.max(low[k]??-1,r)});
+ sc.notes.concat(sc.rests).forEach(n=>{const k=n.clef+n.bar,r=rank(n);if(n.hand&&k in top&&(top[k]!==low[k]||r!==top[k]))n.stem=r<=top[k]?'up':'down'});
  // accidentals: shown when a note differs from the key signature or from an earlier note on the same line in the bar
  const state={};
- sc.notes.forEach(n=>{n.midi=midiOf(n.d,n.a);n.done=false;const k=n.clef+n.bar+':'+n.d,cur=k in state?state[k]:sigAcc(sc.sig,n.d%7);n.show=sc.kind==='single'?!!n.a:n.a!==cur;state[k]=n.a});
- const tc={};sc.notes.forEach(n=>{if(n.tri){const k=n.clef+n.tk;if(!(k in tc)){const c=n.clef+'#';tc[c]=(tc[c]??-1)+1;tc[k]=tc[c]}n.tri3=tc[k]%3===1}});
- const tks=[...new Set(sc.notes.map(n=>n.tk))].sort((a,b)=>a-b);
- sc.events=tks.map(tk=>({tk,notes:sc.notes.filter(n=>n.tk===tk),tried:false}));
+ sc.notes.forEach(n=>{n.midi=midiOf(n.d,n.a);n.done=false;if(n.from)return;const k=n.clef+n.bar+':'+n.d,cur=k in state?state[k]:sigAcc(sc.sig,n.d%7);n.show=sc.kind==='single'?!!n.a:n.a!==cur;state[k]=n.a});
+ sc.notes.forEach(n=>n.tri3=n.tri&&n.tk%TQ===TQ/3);
+ const struck=sc.notes.filter(n=>!n.from); // tied notes are drawn but not played again
+ const tks=[...new Set(struck.map(n=>n.tk))].sort((a,b)=>a-b);
+ sc.events=tks.map(tk=>({tk,notes:struck.filter(n=>n.tk===tk),tried:false}));
  ph=Object.assign(sc,{ce:0,t0:performance.now(),start:performance.now(),first:0,line:0});
  lock=false;
  $('phraseBtns').hidden=sc.kind==='single';
@@ -183,13 +218,13 @@ function newPhrase(){
 function info(){
  const e=$('pieceInfo');
  if(ph.kind==='piece'){const P=ph.piece;e.innerHTML=`<b>${P.t}</b> · ${P.by}${P.note?' · '+P.note:''}${P.lh?'':' · left hand simplified'}`}
- else if(ph.kind==='phrase')e.innerHTML=`<b>Level ${S.level}</b> · ${LV[S.level].txt} · <b>this phrase:</b> ${KNAME(ph.key)}, ${ph.ts.join('/')}`;
+ else if(ph.kind==='phrase')e.innerHTML=`<b>Level ${S.level}</b> · ${S.mode==='bass'?LV[S.level].txt.replace(/left hand: .*/,'left hand: chord notes, half low, half high'):LV[S.level].txt} · <b>this phrase:</b> ${KNAME(ph.key)}, ${ph.ts.join('/')}`;
  else e.innerHTML=`<b>Level ${S.level}</b> · ${['','notes on the staff','one ledger line','two ledger lines','three ledger lines'][S.level]}`;
 }
 
 // ---------- layout ----------
 const SP=14,X0=14;
-const staffY=c=>c==='treble'||!grand()?126:266;
+const staffY=c=>c==='treble'||!grand()?126:ph.wide?308:266;
 const hdrW=first=>52+Math.abs(ph.sig)*11+8+(first&&ph.ts?30:0);
 function buildLines(){
  ph.barW=[];ph.barOn=[];ph.lineOf=[];
@@ -205,7 +240,8 @@ function buildLines(){
 }
 // Show as much music as possible: try many line widths and numbers of lines, and keep the one that shows 8 bars at the
 // largest size. More than 8 bars only while the notes stay large; fewer only when 8 would be too small to read.
-const GOAL=8,MIN_SCALE=.42,BIG_SCALE=.75;
+const GOAL=8,WIDE_GOAL=4, // two-voice pieces are dense: fewer bars, larger notes
+ MIN_SCALE=.42,BIG_SCALE=.75;
 function split(budget){
  const lines=[];let cur=null;
  for(let b=0;b<ph.nb;b++){
@@ -215,7 +251,7 @@ function split(budget){
  return lines;
 }
 function fitLines(){
- const r=$('staff').getBoundingClientRect(),w=r.width||800,h=r.height||300,{y0,y1}=extent(),goal=Math.min(GOAL,ph.nb),opts=[];
+ const r=$('staff').getBoundingClientRect(),w=r.width||800,h=r.height||300,{y0,y1}=extent(),goal=Math.min(ph.wide?WIDE_GOAL:GOAL,ph.nb),opts=[];
  for(let B=360;B<=3600;B+=40){
   const lines=split(B),W=Math.max(...lines.map(l=>l.w)),n=lines.length;
   for(let k=1;k<=n;k++){
@@ -242,7 +278,7 @@ function topLine(){
  return ph.top=Math.max(0,Math.min(ph.top,n-ph.vis));
 }
 function extent(){
- const g=grand(),single=ph.kind==='single',top=staffY(g?'treble':hands()[0])-4*SP,bot=staffY(g?'bass':hands()[0]),ys=ph.notes.map(n=>yOf(n.clef,n.d));
+ const g=grand(),single=ph.kind==='single',top=staffY(g?'treble':staves()[0])-4*SP,bot=staffY(g?'bass':staves()[0]),ys=ph.notes.map(n=>yOf(n.clef,n.d));
  return {top,bot,y0:single?(g?0:50):Math.min(top-34,...ys.map(y=>y-SP*4.2)),y1:single?(g?340:210):Math.max(bot+34,...ys.map(y=>y+SP*4.2))};
 }
 function lineGeo(li){
@@ -267,7 +303,7 @@ function drawLine(li,ghost){
  let h='';
  const ev=ph.events[ph.ce];
  if(!single&&ev&&ev.line===li){const cx=x(ev.tk);h+=`<rect class="cur${ev.tried?' bad':''}" x="${cx-15}" y="${y0+4}" width="30" height="${y1-y0-8}" rx="8"/>`}
- for(const c of hands()){
+ for(const c of staves()){
   const b=staffY(c);
   for(let i=0;i<5;i++)h+=`<line class="l" x1="${X0}" x2="${xe}" y1="${b-i*SP}" y2="${b-i*SP}"/>`;
   h+=c==='treble'?`<text class="clef" data-top="${b-5.6*SP}" data-h="${7.4*SP}" x="${X0+6}" y="${b}" font-size="${SP*4}">𝄞</text>`:`<text class="clef" data-top="${b-4.1*SP}" data-h="${3.7*SP}" x="${X0+6}" y="${b}" font-size="${SP*4}">𝄢</text>`;
@@ -280,14 +316,19 @@ function drawLine(li,ghost){
  }
  if(g){h+=`<line class="l" x1="${X0}" x2="${X0}" y1="${top}" y2="${bot}"/>`;if(single)h+=`<line class="l" x1="${W-X0}" x2="${W-X0}" y1="${top}" y2="${bot}"/>`;else bars.forEach(z=>h+=`<line class="l" x1="${z.x1}" x2="${z.x1}" y1="${top}" y2="${bot}"/>`)}
  const inLine=n=>single||ph.lineOf[n.bar]===li;
- const groups={};ph.notes.filter(inLine).forEach(n=>{(groups[n.clef+':'+n.tk]??=[]).push(n)});
- Object.values(groups).forEach(gr=>h+=chord(gr,x(gr[0].tk)));
+ const groups={};ph.notes.filter(inLine).forEach(n=>{(groups[n.clef+':'+n.tk+':'+(n.stem||'')+(n.hand||'')+(n.v||0)]??=[]).push(n)});
+ // voices meeting on the same or neighbouring lines: move the lower voice aside
+ Object.values(groups).forEach(gr=>{const n=gr[0];gr.dx=n.stem==='down'&&ph.notes.some(m=>m.clef===n.clef&&m.tk===n.tk&&m.stem==='up'&&gr.some(o=>Math.abs(o.d-m.d)===1||(o.d===m.d&&(o.dur>=96)!==(m.dur>=96))))?17:0});
+ ph.notes.forEach(n=>{if(!n.from||(!inLine(n)&&!inLine(n.from)))return; // ties, cut at the end of a line
+  const a=inLine(n.from)?x(n.from.tk)+11:bars[0].x0-4,b=inLine(n)?x(n.tk)-11:end+4,y=yOf(n.clef,n.d),up=n.d-REF[n.clef]>=4&&n.stem!=='down'||n.stem==='up',k=up?-1:1;
+  h+=`<path class="tie" d="M${a} ${y+k*8}Q${(a+b)/2} ${y+k*20} ${b} ${y+k*8}"/>`});
+ Object.values(groups).forEach(gr=>h+=chord(gr,x(gr[0].tk)+gr.dx,'',gr.dx));
  ph.rests.filter(inLine).forEach(r=>h+=restG(r,r.dur>=ph.BL?(geo.bars.find(z=>z.b===r.bar).x0+geo.bars.find(z=>z.b===r.bar).x1)/2:x(r.tk)));
  if(ghost)h+=chord([ghost],x(0)+36,'ghost');
  return h;
 }
 const yOf=(c,d)=>staffY(c)-(d-REF[c])*SP/2;
-function chord(ns,x,cls){
+function chord(ns,x,cls,dx=0){
  const c=ns[0].clef,b=staffY(c),ref=REF[c],offs=ns.map(n=>n.d-ref),dur=ns[0].dur,tri=ns[0].tri,tri3=ns.some(n=>n.tri3);
  const dotted=[36,72,144,288].includes(dur),base=dotted?dur/1.5:dur,flags=tri||base===24?1:base===12?2:0;
  const all=ns.every(n=>n.done);let h=`<g class="${cls||(all?'ok':'')}">`;
@@ -295,16 +336,16 @@ function chord(ns,x,cls){
  for(let o=-2;o>=mn;o-=2)h+=`<line class="l" x1="${x-15}" x2="${x+15}" y1="${b-o*SP/2}" y2="${b-o*SP/2}"/>`;
  for(let o=10;o<=mx;o+=2)h+=`<line class="l" x1="${x-15}" x2="${x+15}" y1="${b-o*SP/2}" y2="${b-o*SP/2}"/>`;
  ns.forEach((n,i)=>{const y=yOf(c,n.d),o=n.d-ref,sec=ns.some(m=>m.d===n.d-1)&&i%2?17:0;
-  if(n.show)h+=accG(x-24,y,n.a);
+  if(n.show)h+=accG(x-24-dx,y,n.a);
   h+=`<g class="${n.done&&!all?'ok':''}"><ellipse class="${base>=96?'hollow':'nh'}" cx="${x+sec}" cy="${y}" rx="8.5" ry="6.3" transform="rotate(-20 ${x+sec} ${y})"/>${dotted?`<circle class="nh" cx="${x+sec+14}" cy="${o%2===0?y-SP/2:y}" r="2.4"/>`:''}</g>`});
- if(base<192){const down=(mn+mx)/2>=4,yl=yOf(c,ref+mn),yh=yOf(c,ref+mx);
+ if(base<192){const down=ns[0].stem?ns[0].stem==='down':(mn+mx)/2>=4,yl=yOf(c,ref+mn),yh=yOf(c,ref+mx);
   if(down){const sx=x-7.8,ye=yl+SP*3.5;h+=`<line class="l st" x1="${sx}" x2="${sx}" y1="${yh+2}" y2="${ye}"/>`;for(let f=0;f<flags;f++)h+=`<path class="fl" d="M${sx} ${ye-f*8}c2 -8 12 -10 9 -22"/>`;if(tri3)h+=`<text class="tri" x="${x}" y="${ye+16}" text-anchor="middle">3</text>`}
   else{const sx=x+7.8,ye=yh-SP*3.5;h+=`<line class="l st" x1="${sx}" x2="${sx}" y1="${yl-2}" y2="${ye}"/>`;for(let f=0;f<flags;f++)h+=`<path class="fl" d="M${sx} ${ye+f*8}c2 8 12 10 9 22"/>`;if(tri3)h+=`<text class="tri" x="${x}" y="${ye-6}" text-anchor="middle">3</text>`}
  }
  return h+'</g>';
 }
 function restG(r,x){
- const b=staffY(r.clef),u=SP,dotted=r.dur<ph.BL&&[36,72,144].includes(r.dur),base=r.dur>=ph.BL?192:dotted?r.dur/1.5:r.dur;
+ const b=staffY(r.clef)-(r.stem==='up'||(r.clef==='bass'&&r.hand==='treble')?SP*1.3:r.stem==='down'?-SP:0),u=SP,dotted=r.dur<ph.BL&&[36,72,144].includes(r.dur),base=r.dur>=ph.BL?192:dotted?r.dur/1.5:r.dur;
  let h='<g class="rest">';
  if(base>=192)h+=`<rect x="${x-8}" y="${b-3*u}" width="16" height="${u*.55}"/>`;
  else if(base===96)h+=`<rect x="${x-8}" y="${b-2*u-u*.55}" width="16" height="${u*.55}"/>`;
@@ -314,6 +355,7 @@ function restG(r,x){
  return h+'</g>';
 }
 function accG(x,y,a){const u=SP;
+ if(a>1)return `<g class="ac"><line class="th" x1="${x-5}" x2="${x+5}" y1="${y-5}" y2="${y+5}"/><line class="th" x1="${x-5}" x2="${x+5}" y1="${y+5}" y2="${y-5}"/></g>`;
  if(a>0)return `<g class="ac"><line x1="${x-3}" x2="${x-3}" y1="${y-1.3*u}" y2="${y+1.5*u}"/><line x1="${x+3}" x2="${x+3}" y1="${y-1.5*u}" y2="${y+1.3*u}"/><line class="th" x1="${x-7}" x2="${x+7}" y1="${y-.3*u}" y2="${y-.6*u}"/><line class="th" x1="${x-7}" x2="${x+7}" y1="${y+.6*u}" y2="${y+.3*u}"/></g>`;
  if(a<0)return `<g class="ac"><line x1="${x-4}" x2="${x-4}" y1="${y-1.9*u}" y2="${y+.55*u}"/><path d="M${x-4} ${y+.55*u}C${x+9} ${y-.2*u} ${x+7} ${y-.95*u} ${x-4} ${y-.25*u}"/></g>`;
  return `<g class="ac"><line x1="${x-4}" x2="${x-4}" y1="${y-1.5*u}" y2="${y+.45*u}"/><line x1="${x+4}" x2="${x+4}" y1="${y-.45*u}" y2="${y+1.5*u}"/><line class="th" x1="${x-4}" x2="${x+4}" y1="${y-.2*u}" y2="${y-.45*u}"/><line class="th" x1="${x-4}" x2="${x+4}" y1="${y+.45*u}" y2="${y+.2*u}"/></g>`;
@@ -329,7 +371,7 @@ function lineNav(){
 function goLine(i){
  if(!ph||i<0||i>=ph.lines.length)return;
  ph.line=i;ph.ce=ph.events.findIndex(e=>e.line===i);
- ph.events.forEach((e,j)=>{if(j>=ph.ce){e.tried=false;e.notes.forEach(n=>n.done=false)}});
+ ph.events.forEach((e,j)=>{if(j>=ph.ce){e.tried=false;e.notes.forEach(n=>setDone(n,false))}});
  ph.t0=performance.now();lock=false;msg('');draw();
  if(ph.events[ph.ce])follow(ph.events[ph.ce].notes.map(n=>n.midi),true);
 }
@@ -359,13 +401,15 @@ const keyEl=m=>$('kb').querySelector(`[data-m="${m}"]`);
 function flash(m,c,ms=500){const e=keyEl(m);if(!e)return;e.classList.add(c);if(ms)setTimeout(()=>e.classList.remove(c),ms)}
 
 // ---------- grading ----------
+const setDone=(n,v)=>{for(;n;n=n.next)n.done=v}; // a tied note follows the note it is held from
 const match=(n,m)=>input==='mic'||!S.octave?((n.midi-m)%12+12)%12===0:n.midi===m;
 function play(m){
  if(!ph||lock||ph.ce>=ph.events.length)return;
  const ev=ph.events[ph.ce],open=ev.notes.filter(n=>!n.done),hit=open.find(n=>match(n,m));
  if(hit){
-  hit.done=true;flash(m,'ok');
-  if(open.length>1){draw();return}
+  const same=open.filter(n=>n.midi===hit.midi); // one key can stand for a note in both voices
+  same.forEach(n=>setDone(n,true));flash(m,'ok');
+  if(open.length>same.length){draw();return}
   const ms=performance.now()-ph.t0;
   ev.notes.forEach(n=>{const s=stats[nkey(n)]??=({n:0,miss:0,ms:0});s.n++;s.ms+=ms;if(ev.tried)s.miss++});
   store('ct-stats',stats);

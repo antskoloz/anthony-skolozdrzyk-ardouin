@@ -4,16 +4,95 @@
 // Notation: pitch + octave + duration, bars separated by "|".
 //   pitch  C4 = middle C; "#" sharp, "b" flat, written as heard (key signatures are applied on display only)
 //   duration w h q e s (whole, half, quarter, eighth, sixteenth), t = eighth-note triplet, "." = dotted
+//   "##" = double sharp; "~" after the duration = tied to the same note before it (drawn, not played again)
+//   "<" / ">" = the next notes of the bar are written on the bass / treble staff (the hand stays the same)
+//   x + duration = empty space, nothing drawn (used in second voices)
 //   rest   r + duration (rq, rh., ...); chord: pitches joined with "+" (B3+D4+F#4h)
 // ch = chords for the simplified left hand, one group per bar ("C G" splits the bar evenly,
 //      "F:1 G:2" gives explicit lengths in beats, "_" = left hand rests). lh = written-out left hand instead.
+// rh2 / lh2 = second voice of a hand, for a melody held over other notes.
 // sig = key signature (+ sharps / - flats), ts = time signature.
 window.CT_PIECES = (function () {
   const bc = (a, b, c, d, e) => `re ${c}s ${d}s ${e}s ${c}s ${d}s ${e}s re ${c}s ${d}s ${e}s ${c}s ${d}s ${e}s`;
   const bl = (a, b) => `${a}s ${b}e. rq ${a}s ${b}e. rq`;
   const BACH = [['C4', 'E4', 'G4', 'C5', 'E5'], ['C4', 'D4', 'A4', 'D5', 'F5'], ['B3', 'D4', 'G4', 'D5', 'F5'], ['C4', 'E4', 'G4', 'C5', 'E5'],
     ['C4', 'E4', 'A4', 'E5', 'A5'], ['C4', 'D4', 'F#4', 'A4', 'D5'], ['B3', 'D4', 'G4', 'D5', 'G5'], ['B3', 'C4', 'E4', 'G4', 'C5']];
-  const tri = (x, y, z) => `${x}t ${y}t ${z}t`;
+  // Moonlight Sonata, 1st movement, complete: one row per bar, [right hand, right hand 2nd voice, left hand, left hand 2nd voice].
+  // tr() writes eighth-note triplets, "/" between groups, "*2" repeats a group.
+  const tr = s => s.split('/').map(g => { const [n, k] = g.split('*'); return Array(+k || 1).fill(n.trim().split(/\s+/).map(x => /^[<>]$/.test(x) ? x : x.replace(/(~?)$/, 't$1')).join(' ')).join(' '); }).join(' ');
+  const oct = s => s.replace(/([A-G]#*)(\d)(?=[whq])/g, (m, n, o) => `${n}${o}+${n}${+o + 1}`); // left-hand octaves, lower note given
+  const G6 = ['G#4h. G#4e. G#4s', tr('G#3 D#4 F#4*4'), 'B#1+G#2+B#2w'], G7 = ['G#4h A4h', tr('G#3 C#4 E4*2 / A3 C#4 F#4*2'), oct('C#2h F#1h')],
+    G8 = ['G#4h F#4q B4q', tr('G#3 B3 E4*2 / A3 B3 D#4*2'), oct('B1h B1h')], G16 = ['C5h. A#4q', tr('B3 E4 G4*4'), 'B1+B2q~ ' + oct('E2q G2q E2q')],
+    G52 = ['D5h. B#4q', tr('C#4 F#4 A4*4'), 'C#2+C#3q~ ' + oct('F#2q A2q F#2q')], GP = oct('G#1w'), GT = 'G#2h. G#2e. G#2s',
+    G63 = ['xh. < B#3q', tr('B#4 D#5 A4 / B#4 F#4 A4 / < D#4 F#4 A3 / A3~ G#3 F#3'), GT, 'G#1w'];
+  const MOON = [
+    /* 1 */ ['xw', tr('G#3 C#4 E4*4'), oct('C#2w')],
+    ['xw', tr('G#3 C#4 E4*4'), oct('B1w')],
+    ['xw', tr('A3 C#4 E4*2 / A3 D4 F#4*2'), oct('A1h F#1h')],
+    ['xw', tr('G#3 B#3 F#4 / G#3 C#4 E4 / G#3 C#4 D#4 / F#3 B#3 D#4'), oct('G#1h G#1h')],
+    /* 5 */ ['rh rq G#4e. G#4s', tr('< E3 G#3 C#4 / > G#3 C#4 E4*3'), 'C#2+G#2+C#3w'],
+    G6, G7, G8,
+    ['E4q rq rh', tr('G#3 B3 E4*4'), oct('E2w')],
+    /* 10 */ ['rh rq G4e. G4s', tr('G3 B3 E4*4'), oct('E2w')],
+    ['G4h. G4e. G4s', tr('G3 B3 F4*4'), oct('D2w')],
+    ['G4h. F#4q', tr('G3 C4 E4 / G3 B3 E4 / G3 C#4 E4 / < F#3 C#4 E4'), oct('C2q B1q A#1h')],
+    ['F#4h G4q E4q', tr('< F#3 B3 D4*2 / G3 B3 C#4 / E3 B3 C#4'), 'B1+B2h E2q G2q'],
+    ['F#4h F#4h', tr('< F#3 B3 D4*2 / F#3 A#3 C#4*2'), 'F#2h F#1+F#2h'],
+    /* 15 */ ['B3q rq rq B4q', tr('B3 D4 F#4*2 / B3 D#4 F#4*2'), oct('B1w')],
+    G16,
+    ['B4h. B4q', tr('B3 D#4 F#4*4'), oct('B1w')],
+    G16,
+    ['B4h B4h', tr('B3 D#4 F#4*2 / B3 D4 E#4*2'), oct('B1h G#1h')],
+    /* 20 */ ['B4h A4h', tr('B3 C#4 G#4*2 / A3 C#4 F#4*2'), oct('E#1h F#1h')],
+    ['G4h F#4h', tr('< G3 B3 D4*2 / F#3 A3 D#4*2'), oct('B1h B#1h')],
+    ['C#4h C#4q C#4q', tr('< C#3 F#3 A3*2 / C#3 F#3 G#3 / C#3 E#3 G#3'), 'C#2h C#2h'],
+    ['xq rq rq C#5e. C#5s', tr('< F#3 A3 C#4 / A3 C#4 > F#4 / C#4 F#4 A4*2'), 'F#1+C#2+F#2w'],
+    ['C#5h. C#5e. C#5s', tr('C#4 G#4 B4*4'), 'E#2+C#3+E#3w'],
+    /* 25 */ ['C#5h B#4q C#5q', tr('C#4 F#4 A4*2 / B#3 F#4 A4 / C#4 F#4 A4'), oct('F#2h D#2q C#2q')],
+    ['D#5h. D#5q', tr('D#4 F#4 G#4*4'), 'B#1+G#2+B#2h. B#1+G#2+B#2q'],
+    ['E5h D#5q C#5q', tr('E4 G#4 C#5*2 / D#4 F#4 A4 / C#4 E4 A#4'), 'C#2+G#2+C#3h ' + oct('F#1q F##1q')],
+    ['B#4q G#4q A4q F#4q', tr('B#4 B#3 D#4 / G#4 B#3 D#4 / A4 B#3 D#4 / F#4 B#3 D#4'), GP],
+    ['xq G#3q A3q F#3q', tr('r B#3 D#4 / G#3 B#3 D#4 / A3 B#3 D#4 / F#3 B#3 D#4'), GP],
+    /* 30 */ ['xq C#5q E5q C#5q', tr('< E3 > E4 G#4 / C#5 E4 G#4 / E5 E4 G#4 / C#5 E4 G#4'), GP],
+    ['< xq C#4q E4q C#4q', tr('< r E3 G#3 / C#4 E3 G#3 / E4 E3 G#3 / C#4 E3 G#3'), GP],
+    ['xw', tr('< D#3 A3 F#3 / > B#3 A3 D#4 / B#3 F#4 D#4 / A4 F#4 B#4'), GP],
+    ['xw', tr('< E3 C#4 G#3 / > E4 C#4 G#4 / E4 C#5 G#4 / E5 C#5 G#4'), GP],
+    ['xw', tr('C#4 F##4 E4 / A#4 F##4 C#5 / A#4 E5 C#5 / F##5 E5 A#5'), GP],
+    /* 35 */ ['xw', tr('F#4 B#4 A4 / D#5 B#4 F#5 / D#5 A5 F#5 / B#5 A5 D#6'), GP],
+    ['xw', tr('B#5 F#5 A5 / D#5 F#5 B#4 / D#5 A4 B#4 / F#4 A4 D#4'), 'G#1+G#2w~'],
+    [tr('F#4 B#3 D#4 / < A3 B#3 F#3 / A3 D#3 F#3 / C#3 F#3 A3'), '< xh. C#3q', 'G#1+G#2w~'],
+    [tr('< B#2 F#3 G#3 / A3 G#3 F#3 / D#3 F#3 A3 / C#3 F#3 A3'), '< B#2h D#3q C#3q', GP],
+    [tr('< B#2 F#3 G#3 / A3 G#3 F#3 / D3 F#3 A3 / C#3 F#3 A3'), '< B#2h D3q C#3q', GP],
+    /* 40 */ [tr('< B#2 F#3 G#3 / A3 G#3 F#3 / C#3 E3 C#4*2'), '< B#2h xh', oct('G#1h A1h')],
+    [tr('< D#3 A3 C#4*2 / D#3 G#3 B#3 / D#3 F#3 B#3'), 'xw', oct('F#1h G#1h')],
+    ['xh. G#4e. G#4s', tr('< E3 G#3 C#4 / > G#3 C#4 E4*3'), 'C#2+G#2+C#3w'],
+    G6, G7, /* 45 */ G8,
+    ['E4q rq rq B4e. B4s', tr('G#3 B3 E4 / B3 E4 G#4*3'), oct('E2w')],
+    ['B4h. B4e. B4s', tr('B3 F#4 A4*4'), oct('D#2w')],
+    ['B4h B#4q C#5q', tr('B3 E4 G#4*2 / B#3 F#4 G#4 / C#4 E4 G#4'), oct('E2h D#2q C#2q')],
+    ['D#5h E5h', tr('D#4 F#4 G#4*2 / E4 G#4 C#5*2'), 'B#1+G#2+B#2h C#2+G#2+C#3h'],
+    /* 50 */ ['D5h B#4h', tr('D4 F#4 A4*2 / B#3 F#4 G#4*2'), oct('F#1h G#1h')],
+    ['C#5h. C#5q', tr('C#4 E4 G#4*2 / C#4 E#4 G#4*2'), oct('C#2w')],
+    G52,
+    ['C#5h. C#5q', tr('C#4 E#4 G#4*4'), oct('C#2w')],
+    G52,
+    /* 55 */ ['C#5h C#5h', tr('C#4 E#4 G#4*2 / C#4 F#4 A4*2'), oct('C#2h F#1h')],
+    ['B4h. B4q', tr('B3 F#4 A4*3 / B3 E4 G#4'), oct('D#2h. E2q')],
+    ['A4q A4q G#4q G#4q', tr('A3 E4 G#4 / A3 D#4 F#4 / G#3 D#4 F#4 / G#3 C#4 E4'), oct('C#2q D#2q B#1q C#2q')],
+    ['F#4h G#4q A4q', tr('< F#3 C#4 D#4*2 / G#3 C#4 D#4 / A3 C#4 D#4'), oct('A1h G#1q F#1q')],
+    ['G#4h G#4h', tr('< G#3 C#4 E4*2 / F#3 B#3 D#4*2'), oct('G#1h G#1h')],
+    /* 60 */ ['C#4q xh.', tr('< E3 G#3 C#4 / > G#3 C#4 E4*3'), GT, 'C#2w'],
+    ['xw', tr('G#3 D#4 F#4*4'), GT, 'B#1w'],
+    ['xw', tr('G#3 E4 C#4 / G#4 E4 C#5 / G#4 E5 C#5 / G#5 E5 C#5'), GT, 'C#2w'],
+    G63,
+    ['xw', tr('< E3+C#4 > E4 C#4 / G#4 E4 C#5 / G#4 E5 C#5 / G#5 E5 C#5'), GT, 'C#2w'],
+    /* 65 */ G63,
+    ['xw', tr('< E3+C#4 G#3 C#4 / E4 C#4 G#3 / r E3 G#3 / C#4 G#3 E3'), 'G#2h C#3h', 'C#2w'],
+    ['xw', tr('< r C#3 E3 / G#3 E3 C#3') + ' rh', 'G#2h ' + tr('G#2 C#3 G#2 / E2 G#2 E2'), 'C#2w~'],
+    ['xw', '< rh E3+G#3+C#4h', 'C#2h C#2+G#2+C#3h'],
+    ['xw', '< E3+G#3+C#4w', 'C#2+G#2+C#3w']
+  ];
+  const voice = i => MOON.map(b => b[i] || 'xw').join(' | ');
   const ost = 'Bb4q A4e Bb4e G4q';
   return [
     // ---------- Beginner ----------
@@ -103,13 +182,7 @@ window.CT_PIECES = (function () {
     { id: 'prelude-in-c', t: 'Prelude in C (opening)', by: 'Johann Sebastian Bach, BWV 846 (1722)', g: 3, sig: 0, ts: [4, 4],
       rh: BACH.map(n => bc(...n)).join(' | '),
       lh: BACH.map(n => bl(n[0], n[1])).join(' | '), note: 'left hand shortened: the held notes are written as short notes' },
-    { id: 'moonlight', t: 'Moonlight Sonata (opening)', by: 'Ludwig van Beethoven, Op. 27 No. 2 (1801)', g: 3, sig: 4, ts: [2, 2],
-      rh: [
-        [1, 2, 3, 4].map(() => tri('G#3', 'C#4', 'E4')).join(' '),
-        [1, 2, 3, 4].map(() => tri('G#3', 'C#4', 'E4')).join(' '),
-        [tri('A3', 'C#4', 'E4'), tri('A3', 'C#4', 'E4'), tri('A3', 'D4', 'F#4'), tri('A3', 'D4', 'F#4')].join(' '),
-        [tri('G#3', 'B#3', 'F#4'), tri('G#3', 'C#4', 'E4'), tri('G#3', 'C#4', 'D#4'), tri('F#3', 'B#3', 'D#4')].join(' ')
-      ].join(' | '),
-      lh: 'C#2+C#3w | B1+B2w | A1+A2h F#1+F#2h | G#1+G#2w', note: 'left hand as written' }
+    { id: 'moonlight', t: 'Moonlight Sonata (1st movement)', by: 'Ludwig van Beethoven, Op. 27 No. 2 (1801)', g: 3, sig: 4, ts: [2, 2],
+      rh: voice(0), rh2: voice(1), lh: voice(2), lh2: voice(3), note: 'complete, both hands as written' }
   ];
 })();

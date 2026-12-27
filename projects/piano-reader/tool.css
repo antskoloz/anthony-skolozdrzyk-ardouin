@@ -122,6 +122,7 @@ input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--ok); }
 #lineNav .tb { min-width: 40px; padding: 6px 10px; }
 #lineNav .tb:disabled { opacity: .35; cursor: default; }
 #staff .fl, #staff .rq { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+#staff .tie { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 #staff .ok .fl { stroke: var(--ok); }
 #staff .rest rect, #staff .rest circle { fill: var(--ink); }
 #staff .rl { stroke: var(--ink); stroke-width: 2; }
